@@ -1,14 +1,12 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MovieApi.Data;
-using MovieApi.DTOs.Genre;
-using MovieApi.Models;
-
+using Movie.Core.DTOs.Genre;
+using Movie.Core.Models;
+using Movie.Data.Context;
 namespace MovieApi.Controllers;
 
 [Route("api/[controller]")]

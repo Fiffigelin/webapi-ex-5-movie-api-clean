@@ -1,17 +1,16 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MovieApi.Data;
-using MovieApi.DTOs.Actor;
-using MovieApi.DTOs.Movie;
-using MovieApi.DTOs.MovieDetail;
-using MovieApi.DTOs.Review;
-using MovieApi.Models;
-using MovieApi.ViewModels;
+using Movie.Core.DTOs.Actor;
+using Movie.Core.DTOs.Movie;
+using Movie.Core.DTOs.MovieDetail;
+using Movie.Core.DTOs.Review;
+using Movie.Core.Models;
+using Movie.Core.ViewModels;
+using Movie.Data.Context;
 
 namespace MovieApi.Controllers;
 
@@ -252,7 +251,7 @@ public class MoviesController : ControllerBase
     return Ok(MapToMovieReviewModel(data[0]));
   }
 
-  private static MovieDto MapEntityToDto(Movie movie)
+  private static MovieDto MapEntityToDto(MovieModel movie)
   {
     return new MovieDto()
     {
@@ -263,9 +262,9 @@ public class MoviesController : ControllerBase
     };
   }
 
-  private static Movie MapDtoToEntity(CreateMovieDto dto)
+  private static MovieModel MapDtoToEntity(CreateMovieDto dto)
   {
-    return new Movie()
+    return new MovieModel()
     {
       Id = Guid.NewGuid(),
       Title = dto.Title,
@@ -274,7 +273,7 @@ public class MoviesController : ControllerBase
     };
   }
 
-  private static MovieViewModel MapToMovieReviewModel(Movie movie)
+  private static MovieViewModel MapToMovieReviewModel(MovieModel movie)
   {
     return new MovieViewModel()
     {
