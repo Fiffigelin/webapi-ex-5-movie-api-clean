@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Movie.Api/MovieApi.csproj" />
+  <Project Path="Movie.Core/Movie.Core.csproj" />
+  <Project Path="Movie.Data/Movie.Data.csproj" />
+</Solution>
