@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using MovieApi.Models;
+using Movie.Core.Models;
+using Movie.Data.Context;
 
-namespace MovieApi.Data;
+namespace Movie.Data.Extensions;
 
 public static class MovieDbSeeder
 {
@@ -12,7 +13,7 @@ public static class MovieDbSeeder
     if (context.Movies.Any())
       return;
 
-    var movies = new List<Movie>
+    var movies = new List<MovieModel>
     {
       new() { Id = new Guid("261bb26e-3ddc-426a-8f2b-fbf8d1fd9718"), Title = "The Shawshank Redemption", Year = 1994, Duration = new TimeSpan(1, 30, 0) },
       new() { Id = new Guid("7f91d565-521e-4ffd-a640-f7b52bf2c4cb"), Title = "The Godfather", Year = 1972, Duration = new TimeSpan(1, 30, 0) },
