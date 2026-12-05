@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using Movie.Core.DomainContracts;
 using Movie.Core.DTOs.Review;
 using Movie.Core.Models;
-using Movie.Data.Context;
 
 namespace MovieApi.Controllers;
 
@@ -14,12 +13,9 @@ namespace MovieApi.Controllers;
 [ApiController]
 public class ReviewsController : ControllerBase
 {
-  private readonly MovieDbContext _context;
+  private readonly IUnitOfWork _unitOfWork;
 
-  public ReviewsController(MovieDbContext context)
-  {
-    _context = context;
-  }
+  public ReviewsController(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
   /// <summary>
   /// Hämtar alla recensioner som finns registrerade.
@@ -28,7 +24,7 @@ public class ReviewsController : ControllerBase
   [HttpGet]
   public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviews()
   {
-    var data = await _context.Reviews.ToListAsync();
+    var data = await _unitOfWork.ReviewRepository.FetchAsync();
 
     var result = data.Select(MapEntityToDto).ToList();
 
@@ -43,8 +39,7 @@ public class ReviewsController : ControllerBase
   [HttpGet("{id}")]
   public async Task<ActionResult<ReviewDto>> GetReview(Guid id)
   {
-    var data = await _context.Reviews
-        .FirstOrDefaultAsync(a => a.Id == id);
+    var data = await _unitOfWork.ReviewRepository.FetchByIdAsync(id);
 
     if (data == null)
     {
@@ -62,7 +57,7 @@ public class ReviewsController : ControllerBase
   [HttpGet("~/api/movies/{id}/reviews")]
   public async Task<ActionResult<ReviewDto>> GetReviewByMovie(Guid id)
   {
-    var data = await _context.Reviews.Where(r => r.MovieId == id).ToListAsync();
+    var data = await _unitOfWork.ReviewRepository.FetchByMovieIdAsync(id);
 
     var result = data.Select(MapEntityToDto).ToList();
 
@@ -78,18 +73,17 @@ public class ReviewsController : ControllerBase
   [HttpPost("~/api/movies/{id}/reviews")]
   public async Task<ActionResult<ReviewDto>> CreateReview(Guid id, CreateReviewDto dto)
   {
-    var movieExists = await _context.Movies
-    .AnyAsync(m => m.Id == id);
+    var movieExists = await _unitOfWork.MovieRepository.FetchByIdAsync(id);
 
-    if (!movieExists)
+    if (movieExists == null)
     {
       return NotFound();
     }
 
     var data = MapDtoToEntity(id, dto);
 
-    _context.Reviews.Add(data);
-    await _context.SaveChangesAsync();
+    _unitOfWork.ReviewRepository.Add(data);
+    await _unitOfWork.CompleteAsync();
 
     var result = MapEntityToDto(data);
 
@@ -109,7 +103,7 @@ public class ReviewsController : ControllerBase
   public async Task<IActionResult> UpdateReview(Guid id, UpdateReviewDto dto)
   {
 
-    var data = await _context.Reviews.FindAsync(id);
+    var data = await _unitOfWork.ReviewRepository.FetchByIdAsync(id, trackChanges: true);
 
     if (data == null)
     {
@@ -125,7 +119,8 @@ public class ReviewsController : ControllerBase
     data.Comment = dto.Comment;
     data.Rating = dto.Rating;
 
-    await _context.SaveChangesAsync();
+    _unitOfWork.ReviewRepository.Update(data);
+    await _unitOfWork.CompleteAsync();
 
     return NoContent();
   }
@@ -138,15 +133,15 @@ public class ReviewsController : ControllerBase
   [HttpDelete("{id}")]
   public async Task<IActionResult> DeleteReview(Guid id)
   {
-    var review = await _context.Reviews.FindAsync(id);
+    var review = await _unitOfWork.ReviewRepository.FetchByIdAsync(id, trackChanges: true);
 
     if (review == null)
     {
       return NotFound();
     }
 
-    _context.Reviews.Remove(review);
-    await _context.SaveChangesAsync();
+    _unitOfWork.ReviewRepository.Remove(review);
+    await _unitOfWork.CompleteAsync();
 
     return NoContent();
   }
