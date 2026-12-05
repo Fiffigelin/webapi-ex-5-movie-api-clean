@@ -7,5 +7,6 @@ public interface IUnitOfWork
   IActorRepository ActorRepository { get; }
   IMovieRepository MovieRepository { get; }
   IMovieDetailsRepository MovieDetailsRepository { get; }
+  IGenreRepository GenreRepository { get; }
   Task CompleteAsync();
 }
