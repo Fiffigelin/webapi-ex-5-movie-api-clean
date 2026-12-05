@@ -41,22 +41,16 @@ public class MovieRepository : IMovieRepository
     return await query.FirstOrDefaultAsync(m => m.Id == id);
   }
 
-  public async Task<MovieDetails?> FetchMovieDetailsByMovieIdAsync(Guid movieId)
-  {
-    return await _context.MovieDetails
-        .AsNoTracking()
-        .FirstOrDefaultAsync(md => md.MovieId == movieId);
-  }
+  public async Task<MovieDetails?> FetchMovieDetailsByMovieIdAsync(Guid movieId) =>
+    await _context.MovieDetails
+      .AsNoTracking()
+      .FirstOrDefaultAsync(md => md.MovieId == movieId);
 
-  public async Task<IEnumerable<MovieViewModel>> FetchViewModelsAsync()
-  {
-    return await ViewModelQuery().ToListAsync();
-  }
+  public async Task<IEnumerable<MovieViewModel>> FetchViewModelsAsync() =>
+    await ViewModelQuery().ToListAsync();
 
-  public async Task<MovieViewModel?> FetchViewModelByIdAsync(Guid id)
-  {
-    return await ViewModelQuery().FirstOrDefaultAsync(vm => vm.Id == id);
-  }
+  public async Task<MovieViewModel?> FetchViewModelByIdAsync(Guid id) =>
+    await ViewModelQuery().FirstOrDefaultAsync(vm => vm.Id == id);
 
   public async Task<bool> ExistsAsync(Guid id) =>
       await _context.Movies.AnyAsync(m => m.Id == id);

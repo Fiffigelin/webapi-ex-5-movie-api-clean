@@ -85,7 +85,7 @@ public class ActorsController : ControllerBase
   public async Task<IActionResult> UpdateActor(Guid id, UpdateActorDto dto)
   {
 
-    var data = await _unitOfWork.ActorRepository.FetchByIdAsync(id);
+    var data = await _unitOfWork.ActorRepository.FetchByIdAsync(id, trackChanges: true);
 
     if (data == null)
     {
@@ -108,7 +108,7 @@ public class ActorsController : ControllerBase
   [HttpDelete("{id}")]
   public async Task<IActionResult> DeleteActor(Guid id)
   {
-    var actor = await _unitOfWork.ActorRepository.FetchByIdAsync(id);
+    var actor = await _unitOfWork.ActorRepository.FetchByIdAsync(id, trackChanges: true);
 
     if (actor is null)
     {

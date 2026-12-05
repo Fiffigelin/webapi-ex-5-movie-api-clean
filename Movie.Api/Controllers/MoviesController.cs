@@ -93,7 +93,7 @@ public class MoviesController : ControllerBase
   [HttpPut("{id}")]
   public async Task<IActionResult> UpdateMovie(Guid id, UpdateMovieDto dto)
   {
-    var data = await _unitOfWork.MovieRepository.FetchByIdAsync(id);
+    var data = await _unitOfWork.MovieRepository.FetchByIdAsync(id, trackChanges: true);
 
     if (data == null)
     {
@@ -124,7 +124,7 @@ public class MoviesController : ControllerBase
   [HttpDelete("{id}")]
   public async Task<IActionResult> DeleteMovie(Guid id)
   {
-    var data = await _unitOfWork.MovieRepository.FetchByIdAsync(id);
+    var data = await _unitOfWork.MovieRepository.FetchByIdAsync(id, trackChanges: true);
 
     if (data == null)
     {
