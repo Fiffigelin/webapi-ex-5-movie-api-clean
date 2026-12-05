@@ -12,7 +12,13 @@ public class UnitOfWork : IUnitOfWork
   private readonly IMovieDetailsRepository _movieDetailsRepository;
   private readonly IGenreRepository _genreRepository;
 
-  public UnitOfWork(MovieDbContext context, IActorRepository actorRepository, IMovieRepository movieRepository, IMovieDetailsRepository movieDetailsRepository, IGenreRepository genreRepository)
+  public UnitOfWork(
+    MovieDbContext context,
+    IActorRepository actorRepository,
+    IMovieRepository movieRepository,
+    IMovieDetailsRepository movieDetailsRepository,
+    IGenreRepository genreRepository
+  )
   {
     _context = context;
     _actorRepository = actorRepository;

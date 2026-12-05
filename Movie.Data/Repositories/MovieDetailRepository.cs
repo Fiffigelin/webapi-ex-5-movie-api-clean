@@ -14,10 +14,7 @@ public class MovieDetailRepository : IMovieDetailsRepository
 
   public MovieDetailRepository(MovieDbContext context) => _context = context;
 
-  public Task<MovieDetails?> FetchByMovieIdAsync(Guid movieId)
-  {
-    return _context.MovieDetails
+  public async Task<MovieDetails?> FetchByMovieIdAsync(Guid movieId) => await _context.MovieDetails
       .AsNoTracking()
       .FirstOrDefaultAsync(md => md.MovieId == movieId);
-  }
 }

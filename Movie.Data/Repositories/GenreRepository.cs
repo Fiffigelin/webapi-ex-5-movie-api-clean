@@ -15,13 +15,6 @@ public class GenreRepository : IGenreRepository
 
   public GenreRepository(MovieDbContext context) => _context = context;
 
-  public void Add(Genre genre) =>
-    _context.Genre.Add(genre);
-
-  public void AddMovieGenre(MovieGenre movieGenre)
-  {
-    _context.MovieGenre.Add(movieGenre);
-  }
 
   public async Task<bool> ExistsAsync(Guid id) =>
     await _context.Genre.AnyAsync(g => g.Id == id);
@@ -36,29 +29,29 @@ public class GenreRepository : IGenreRepository
     return await query.FirstOrDefaultAsync(g => g.Id == id);
   }
 
-  public async Task<IEnumerable<Genre>> FetchByMovieIdAsync(Guid movieId)
-  {
-    return await _context.MovieGenre
+  public async Task<IEnumerable<Genre>> FetchByMovieIdAsync(Guid movieId) =>
+     await _context.MovieGenre
       .AsNoTracking()
       .Include(mg => mg.Genre)
       .Where(mg => mg.MovieId == movieId)
       .Select(mg => mg.Genre)
       .ToListAsync();
-  }
 
-  public async Task<bool> MovieGenreExistsAsync(Guid movieId, Guid genreId)
-  {
-    return await _context.MovieGenre.AnyAsync(mg => mg.MovieId == movieId && mg.GenreId == genreId);
-  }
+  public async Task<bool> MovieGenreExistsAsync(Guid movieId, Guid genreId) =>
+    await _context.MovieGenre.AnyAsync(mg => mg.MovieId == movieId && mg.GenreId == genreId);
 
-  public async Task<bool> NameExistsAsync(string name)
-  {
-    return await _context.Genre.AnyAsync(g => g.Name == name);
-  }
+  public async Task<bool> NameExistsAsync(string name) =>
+    await _context.Genre.AnyAsync(g => g.Name == name);
+
+  public void Add(Genre genre) =>
+    _context.Genre.Add(genre);
 
   public void Remove(Genre genre) =>
     _context.Genre.Remove(genre);
 
   public void Update(Genre genre) =>
     _context.Genre.Update(genre);
+
+  public void AddMovieGenre(MovieGenre movieGenre) =>
+    _context.MovieGenre.Add(movieGenre);
 }

@@ -8,7 +8,7 @@ namespace Movie.Core.DomainContracts;
 public interface IActorRepository
 {
   Task<IEnumerable<Actor>> FetchAsync();
-  Task<Actor?> FetchByIdAsync(Guid id, bool track = false);
+  Task<Actor?> FetchByIdAsync(Guid id, bool trackChanges = false);
   Task<bool> ExistsAsync(Guid id);
 
   Task<IEnumerable<MovieActor>> FetchMovieActorsByMovieAsync(Guid movieId);
