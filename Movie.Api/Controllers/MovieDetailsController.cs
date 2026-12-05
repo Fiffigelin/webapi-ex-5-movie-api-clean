@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using Movie.Core.DomainContracts;
 using Movie.Core.DTOs.MovieDetail;
 using Movie.Core.Models;
-using Movie.Data.Context;
 
 namespace MovieApi.Controllers;
 
@@ -14,12 +13,9 @@ namespace MovieApi.Controllers;
 [ApiController]
 public class MovieDetailsController : ControllerBase
 {
-  private readonly MovieDbContext _context;
+  private readonly IUnitOfWork _unitOfWork;
 
-  public MovieDetailsController(MovieDbContext context)
-  {
-    _context = context;
-  }
+  public MovieDetailsController(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
   /// <summary>
   /// Hämtar alla filmdetaljer som finns registrerade.
@@ -28,7 +24,7 @@ public class MovieDetailsController : ControllerBase
   [HttpGet]
   public async Task<ActionResult<IEnumerable<MovieDetailsDto>>> GetMovieDetails()
   {
-    var data = await _context.MovieDetails.ToListAsync();
+    var data = await _unitOfWork.MovieDetailsRepository.FetchAsync();
 
     var result = data.Select(MapEntityToDto).ToList();
 
@@ -43,8 +39,7 @@ public class MovieDetailsController : ControllerBase
   [HttpGet("{id}")]
   public async Task<ActionResult<MovieDetailsDto>> GetMovieDetail(Guid id)
   {
-    var data = await _context.MovieDetails
-        .FirstOrDefaultAsync(m => m.Id == id);
+    var data = await _unitOfWork.MovieDetailsRepository.FetchByIdAsync(id);
 
     if (data == null)
     {
@@ -63,8 +58,7 @@ public class MovieDetailsController : ControllerBase
   [HttpPost("~/api/movies/{movieId}/moviedetails")]
   public async Task<ActionResult<MovieDetailsDto>> CreateMovieDetail(Guid movieId, CreateMovieDetailsDto dto)
   {
-    var movie = await _context.Movies
-        .FirstOrDefaultAsync(m => m.Id == movieId);
+    var movie = await _unitOfWork.MovieRepository.FetchByIdAsync(movieId);
 
     if (movie is null)
     {
@@ -78,8 +72,8 @@ public class MovieDetailsController : ControllerBase
 
     var data = MapDtoToEntity(movieId, dto);
 
-    _context.MovieDetails.Add(data);
-    await _context.SaveChangesAsync();
+    _unitOfWork.MovieDetailsRepository.Add(data);
+    await _unitOfWork.CompleteAsync();
 
     var result = MapEntityToDto(data);
 
@@ -99,7 +93,7 @@ public class MovieDetailsController : ControllerBase
   public async Task<IActionResult> UpdateMovieDetail(Guid id, UpdateMovieDetailsDto dto)
   {
 
-    var data = await _context.MovieDetails.FindAsync(id);
+    var data = await _unitOfWork.MovieDetailsRepository.FetchByIdAsync(id, trackChanges: true);
 
     if (data == null)
     {
@@ -115,7 +109,8 @@ public class MovieDetailsController : ControllerBase
     data.Language = dto.Language;
     data.Budget = dto.Budget;
 
-    await _context.SaveChangesAsync();
+    _unitOfWork.MovieDetailsRepository.Update(data);
+    await _unitOfWork.CompleteAsync();
 
     return NoContent();
   }
@@ -128,15 +123,15 @@ public class MovieDetailsController : ControllerBase
   [HttpDelete("{id}")]
   public async Task<IActionResult> DeleteMovieDetail(Guid id)
   {
-    var movieDetail = await _context.MovieDetails.FindAsync(id);
+    var movieDetail = await _unitOfWork.MovieDetailsRepository.FetchByIdAsync(id, trackChanges: true);
 
     if (movieDetail == null)
     {
       return NotFound();
     }
 
-    _context.MovieDetails.Remove(movieDetail);
-    await _context.SaveChangesAsync();
+    _unitOfWork.MovieDetailsRepository.Remove(movieDetail);
+    await _unitOfWork.CompleteAsync();
 
     return NoContent();
   }
