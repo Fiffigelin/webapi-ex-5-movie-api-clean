@@ -44,6 +44,7 @@ public class ActorRepository : IActorRepository
       await _context.MovieActors.AnyAsync(ma => ma.MovieId == movieId && ma.ActorId == actorId);
 
   public void Add(Actor actor) => _context.Actors.Add(actor);
+  public void Update(Actor actor) => _context.Actors.Update(actor);
   public void Remove(Actor actor) => _context.Actors.Remove(actor);
   public void AddMovieActor(MovieActor movieActor) => _context.MovieActors.Add(movieActor);
 }
