@@ -1,15 +1,15 @@
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 
 namespace Movie.Core.DomainContracts;
 
 public interface IReviewRepository
 {
-  Task<IEnumerable<Review>> FetchAsync();
+  Task<PagedResult<Review>> FetchAsync(PagingParameters paging);
   Task<Review?> FetchByIdAsync(Guid id, bool trackChanges = false);
-  Task<IEnumerable<Review>> FetchByMovieIdAsync(Guid movieId);
+  Task<PagedResult<Review>> FetchByMovieIdAsync(Guid movieId, PagingParameters paging);
 
   void Add(Review review);
   void Update(Review review);
