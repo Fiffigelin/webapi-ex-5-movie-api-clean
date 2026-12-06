@@ -9,20 +9,20 @@ namespace Movie.Services;
 
 public class ActorService : IActorService
 {
-  private readonly IUnitOfWork _uniteOfWork;
+  private readonly IUnitOfWork _unitOfWork;
 
-  public ActorService(IUnitOfWork uniteOfWork) => _uniteOfWork = uniteOfWork;
+  public ActorService(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
   public async Task<IEnumerable<ActorDto>> GetActorsAsync()
   {
-    var actors = await _uniteOfWork.ActorRepository.FetchAsync();
+    var actors = await _unitOfWork.ActorRepository.FetchAsync();
 
     return [.. actors.Select(ActorMapper.ToDto)];
   }
 
   public async Task<ActorDto> GetActorAsync(Guid id)
   {
-    var actor = await GetActorOrThrowAsync(id, trackChanges: true);
+    var actor = await GetActorOrThrowAsync(id);
 
     return ActorMapper.ToDto(actor);
   }
@@ -33,8 +33,8 @@ public class ActorService : IActorService
 
     var actor = ActorMapper.ToEntity(dto);
 
-    _uniteOfWork.ActorRepository.Add(actor);
-    await _uniteOfWork.CompleteAsync();
+    _unitOfWork.ActorRepository.Add(actor);
+    await _unitOfWork.CompleteAsync();
 
     return ActorMapper.ToDto(actor);
   }
@@ -48,28 +48,28 @@ public class ActorService : IActorService
     actor.Name = dto.Name;
     actor.BirthYear = dto.BirthYear;
 
-    _uniteOfWork.ActorRepository.Update(actor);
-    await _uniteOfWork.CompleteAsync();
+    _unitOfWork.ActorRepository.Update(actor);
+    await _unitOfWork.CompleteAsync();
   }
 
   public async Task DeleteActorAsync(Guid id)
   {
     var actor = await GetActorOrThrowAsync(id, trackChanges: true);
 
-    _uniteOfWork.ActorRepository.Remove(actor);
-    await _uniteOfWork.CompleteAsync();
+    _unitOfWork.ActorRepository.Remove(actor);
+    await _unitOfWork.CompleteAsync();
   }
 
   public async Task<IEnumerable<MovieActorDto>> GetActorsByMovieAsync(Guid movieId)
   {
-    var data = await _uniteOfWork.ActorRepository.FetchMovieActorsByMovieAsync(movieId);
+    var data = await _unitOfWork.ActorRepository.FetchMovieActorsByMovieAsync(movieId);
 
     return [.. data.Select(ActorMapper.ToMovieActorDto)];
   }
 
   public async Task<MovieActorDto?> GetMovieActorAsync(Guid id)
   {
-    var data = await _uniteOfWork.ActorRepository.FetchMovieActorByIdAsync(id);
+    var data = await _unitOfWork.ActorRepository.FetchMovieActorByIdAsync(id);
     return data is null ? throw new NotFoundException($"MovieActor with id {id} was not found") : ActorMapper.ToMovieActorDto(data);
   }
 
@@ -77,16 +77,16 @@ public class ActorService : IActorService
   {
     var actor = await GetActorOrThrowAsync(actorId);
 
-    if (!await _uniteOfWork.MovieRepository.ExistsAsync(movieId))
+    if (!await _unitOfWork.MovieRepository.ExistsAsync(movieId))
       throw new NotFoundException("Movie not found.");
 
-    if (await _uniteOfWork.ActorRepository.MovieActorExistsAsync(movieId, actor.Id))
+    if (await _unitOfWork.ActorRepository.MovieActorExistsAsync(movieId, actor.Id))
       throw new ConflictException("This actor is already connected to the movie.");
 
     var movieActor = ActorMapper.ToMovieActorEntity(movieId, actor.Id, dto);
 
-    _uniteOfWork.ActorRepository.AddMovieActor(movieActor);
-    await _uniteOfWork.CompleteAsync();
+    _unitOfWork.ActorRepository.AddMovieActor(movieActor);
+    await _unitOfWork.CompleteAsync();
 
     var result = ActorMapper.ToMovieActorDtoWithActor(movieActor, actor);
 
@@ -95,7 +95,7 @@ public class ActorService : IActorService
 
   private async Task<Actor> GetActorOrThrowAsync(Guid id, bool trackChanges = false)
   {
-    return await _uniteOfWork.ActorRepository.FetchByIdAsync(id, trackChanges)
+    return await _unitOfWork.ActorRepository.FetchByIdAsync(id, trackChanges)
       ?? throw new NotFoundException($"Actor with id {id} was not found.");
   }
 
