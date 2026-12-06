@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -8,8 +7,10 @@ using Movie.Core.DTOs.Actor;
 using Movie.Core.DTOs.MovieDetail;
 using Movie.Core.DTOs.Review;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 using Movie.Core.ViewModels;
 using Movie.Data.Context;
+using Movie.Data.Extensions;
 
 namespace Movie.Data.Repositories;
 
@@ -19,7 +20,8 @@ public class MovieRepository : IMovieRepository
 
   public MovieRepository(MovieDbContext context) => _context = context;
 
-  public async Task<IEnumerable<MovieModel>> FetchAsync(string? genre, int? year, string? actor)
+  public async Task<PagedResult<MovieModel>> FetchAsync(
+    string? genre, int? year, string? actor, PagingParameters paging)
   {
     var query = _context.Movies.AsNoTracking().AsQueryable();
 
@@ -32,7 +34,9 @@ public class MovieRepository : IMovieRepository
     if (!string.IsNullOrWhiteSpace(actor))
       query = query.Where(m => m.MovieActors.Any(ma => ma.Actor.Name.Contains(actor)));
 
-    return await query.ToListAsync();
+    return await query
+      .OrderBy(m => m.Title).ThenBy(m => m.Id)
+      .ToPagedResultAsync(paging);
   }
 
   public async Task<MovieModel?> FetchByIdAsync(Guid id, bool trackChanges = false)
@@ -46,8 +50,8 @@ public class MovieRepository : IMovieRepository
       .AsNoTracking()
       .FirstOrDefaultAsync(md => md.MovieId == movieId);
 
-  public async Task<IEnumerable<MovieViewModel>> FetchViewModelsAsync() =>
-    await ViewModelQuery().ToListAsync();
+  public async Task<PagedResult<MovieViewModel>> FetchViewModelsAsync(PagingParameters paging) =>
+    await ViewModelQuery().ToPagedResultAsync(paging);
 
   public async Task<MovieViewModel?> FetchViewModelByIdAsync(Guid id) =>
     await ViewModelQuery().FirstOrDefaultAsync(vm => vm.Id == id);
@@ -68,6 +72,7 @@ public class MovieRepository : IMovieRepository
       .AsNoTracking()
       .Where(m => m.MovieDetails != null)
       .Where(m => m.MovieActors.Any())
+      .OrderBy(m => m.Title).ThenBy(m => m.Id)
       .Select(m => new MovieViewModel
       {
         Id = m.Id,
