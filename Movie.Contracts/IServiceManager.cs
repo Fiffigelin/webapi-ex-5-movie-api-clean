@@ -6,4 +6,5 @@ public interface IServiceManager
   IMovieService MovieService { get; }
   IMovieDetailService MovieDetailService { get; }
   IGenreService GenreService { get; }
+  IReviewService ReviewService { get; }
 }

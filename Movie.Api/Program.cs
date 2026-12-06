@@ -28,6 +28,7 @@ builder.Services.AddScoped<IActorService, ActorService>();
 builder.Services.AddScoped<IMovieService, MovieServic>();
 builder.Services.AddScoped<IMovieDetailService, MovieDetailService>();
 builder.Services.AddScoped<IGenreService, GenreService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IServiceManager, ServiceManager>();
 
 builder.Services.AddEndpointsApiExplorer();
