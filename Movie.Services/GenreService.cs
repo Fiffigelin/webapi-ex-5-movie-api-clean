@@ -3,6 +3,7 @@ using Movie.Core.DomainContracts;
 using Movie.Core.DTOs.Genre;
 using Movie.Core.Exceptions;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 using Movie.Services.Mappers;
 
 namespace Movie.Services;
@@ -13,11 +14,11 @@ public class GenreService : IGenreService
 
   public GenreService(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
-  public async Task<IEnumerable<GenreDto>> GetGenresAsync()
+  public async Task<PagedResult<GenreDto>> GetGenresAsync(PagingParameters paging)
   {
-    var genres = await _unitOfWork.GenreRepository.FetchAsync();
+    var genres = await _unitOfWork.GenreRepository.FetchAsync(paging);
 
-    return [.. genres.Select(GenreMapper.ToDto)];
+    return genres.Map(g => GenreMapper.ToDto(g));
   }
 
   public async Task<GenreDto> GetGenreAsync(Guid id)
@@ -27,16 +28,16 @@ public class GenreService : IGenreService
     return GenreMapper.ToDto(genre);
   }
 
-  public async Task<IEnumerable<GenreDto>> GetGenresByMovieAsync(Guid id)
+  public async Task<PagedResult<GenreDto>> GetGenresByMovieAsync(Guid id, PagingParameters paging)
   {
     if (await DoesMovieExist(id) == false)
     {
       throw new NotFoundException($"Movie with id {id} was not found.");
     }
 
-    var genres = await _unitOfWork.GenreRepository.FetchByMovieIdAsync(id);
+    var genres = await _unitOfWork.GenreRepository.FetchByMovieIdAsync(id, paging);
 
-    return [.. genres.Select(GenreMapper.ToDto)];
+    return genres.Map(g => GenreMapper.ToDto(g));
   }
 
   public async Task<GenreDto> CreateGenreAsync(CreateGenreDto dto)
