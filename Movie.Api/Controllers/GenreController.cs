@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Movie.Contracts;
 using Movie.Core.DomainContracts;
 using Movie.Core.DTOs.Genre;
 using Movie.Core.Models;
@@ -13,11 +14,11 @@ namespace MovieApi.Controllers;
 [ApiController]
 public class GenreController : ControllerBase
 {
-  private readonly IUnitOfWork _unitOfWork;
+  private readonly IServiceManager _service;
 
-  public GenreController(IUnitOfWork unitOfWork)
+  public GenreController(IServiceManager service)
   {
-    _unitOfWork = unitOfWork;
+    _service = service;
   }
 
   /// <summary>
@@ -27,9 +28,7 @@ public class GenreController : ControllerBase
   [HttpGet]
   public async Task<ActionResult<IEnumerable<GenreDto>>> GetGenres()
   {
-    var data = await _unitOfWork.GenreRepository.FetchAsync();
-
-    var result = data.Select(MapEntityToDto).ToList();
+    var result = await _service.GenreService.GetGenresAsync();
 
     return Ok(result);
   }
@@ -42,14 +41,9 @@ public class GenreController : ControllerBase
   [HttpGet("{id}")]
   public async Task<ActionResult<GenreDto>> GetGenre(Guid id)
   {
-    var data = await _unitOfWork.GenreRepository.FetchByIdAsync(id);
+    var result = await _service.GenreService.GetGenreAsync(id);
 
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    return Ok(MapEntityToDto(data));
+    return Ok(result);
   }
 
   /// <summary>
@@ -60,24 +54,12 @@ public class GenreController : ControllerBase
   [HttpPost]
   public async Task<ActionResult<GenreDto>> CreateGenre(CreateGenreDto dto)
   {
-    bool doExists = await _unitOfWork.GenreRepository.NameExistsAsync(dto.Name);
-
-    if (doExists is true)
-    {
-      return BadRequest(new { message = "A genre with this name already exists." });
-    }
-
-    var data = MapDtoToEntity(name: dto.Name);
-
-    _unitOfWork.GenreRepository.Add(data);
-    await _unitOfWork.CompleteAsync();
-
-    var result = MapEntityToDto(data);
+    var result = await _service.GenreService.CreateGenreAsync(dto);
 
     return CreatedAtAction(
-        nameof(GetGenre),
-        new { id = data.Id },
-        result);
+      nameof(GetGenre),
+      new { id = result.Id },
+      result);
   }
 
   /// <summary>
@@ -89,23 +71,7 @@ public class GenreController : ControllerBase
   [HttpPut("{id}")]
   public async Task<IActionResult> UpdateGenre(Guid id, UpdateGenreDto dto)
   {
-
-    var data = await _unitOfWork.GenreRepository.FetchByIdAsync(id, trackChanges: true);
-
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    if (id != data.Id)
-    {
-      return BadRequest();
-    }
-
-    data.Name = dto.Name;
-
-    _unitOfWork.GenreRepository.Update(data);
-    await _unitOfWork.CompleteAsync();
+    await _service.GenreService.UpdateGenreAsync(id, dto);
 
     return NoContent();
   }
@@ -118,15 +84,7 @@ public class GenreController : ControllerBase
   [HttpDelete("{id}")]
   public async Task<IActionResult> DeleteGenre(Guid id)
   {
-    var data = await _unitOfWork.GenreRepository.FetchByIdAsync(id, trackChanges: true);
-
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    _unitOfWork.GenreRepository.Remove(data);
-    await _unitOfWork.CompleteAsync();
+    await _service.GenreService.DeleteGenreAsync(id);
 
     return NoContent();
   }
@@ -139,14 +97,7 @@ public class GenreController : ControllerBase
   [HttpGet("~/api/movies/{id}/genre")]
   public async Task<ActionResult<GenreDto>> GetGenreByMovie(Guid id)
   {
-    var data = await _unitOfWork.GenreRepository.FetchByMovieIdAsync(id);
-
-    if (data is null)
-    {
-      return NotFound();
-    }
-
-    var result = data.Select(MapEntityToDto).ToList();
+    var result = await _service.GenreService.GetGenresByMovieAsync(id);
 
     return Ok(result);
   }
@@ -161,44 +112,11 @@ public class GenreController : ControllerBase
   [HttpPost("~/api/movie/{movieId}/genre/{genreId}")]
   public async Task<ActionResult<GenreDto>> AddGenreToMovie(Guid movieId, Guid genreId)
   {
-    var isAvailableToMovie = await _unitOfWork.GenreRepository.MovieGenreExistsAsync(movieId, genreId);
-    if (isAvailableToMovie)
-    {
-      return Conflict("This genre is already connected to the movie");
-    }
+    var result = await _service.GenreService.AddToMovieAsync(movieId, genreId);
 
-    // todo later: check if movie exists by Id
-    // jag kommer komma på en massa saker att ändra
-    // varför satt jag så länge och funderade? XD 
-    // hade inte tänkt färdigt ändå XD
-
-    var data = new MovieGenre()
-    {
-      MovieId = movieId,
-      GenreId = genreId
-    };
-
-    _unitOfWork.GenreRepository.AddMovieGenre(data);
-    await _unitOfWork.CompleteAsync();
-
-    return NoContent();
-  }
-
-  private static Genre MapDtoToEntity(string name, Guid? id = null)
-  {
-    return new Genre()
-    {
-      Id = id ?? Guid.NewGuid(),
-      Name = name
-    };
-  }
-
-  private static GenreDto MapEntityToDto(Genre genre)
-  {
-    return new GenreDto()
-    {
-      Id = genre.Id,
-      Name = genre.Name
-    };
+    return CreatedAtAction(
+    nameof(GetGenre),
+    new { id = result.Id },
+    result);
   }
 }
