@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Contracts;
 using Movie.Core.DTOs.Review;
+using Movie.Core.Paging;
 
 namespace MovieApi.Controllers;
 
@@ -20,9 +21,10 @@ public class ReviewsController : ControllerBase
   /// </summary>
   /// <returns>En lista med samtliga recensioner.</returns>
   [HttpGet]
-  public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviews()
+  public async Task<ActionResult<PagedResult<ReviewDto>>> GetReviews(
+    [FromQuery] PagingParameters paging)
   {
-    var result = await _service.ReviewService.GetReviewsAsync();
+    var result = await _service.ReviewService.GetReviewsAsync(paging);
 
     return Ok(result);
   }
@@ -46,9 +48,10 @@ public class ReviewsController : ControllerBase
   /// <param name="id">ID för filmen vars recensioner ska hämtas.</param>
   /// <returns>En lista med filmens recensioner.</returns>
   [HttpGet("~/api/movies/{id}/reviews")]
-  public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviewsByMovie(Guid id)
+  public async Task<ActionResult<PagedResult<ReviewDto>>> GetReviewsByMovie(Guid id,
+  [FromQuery] PagingParameters paging)
   {
-    var result = await _service.ReviewService.GetReviewsByMovieAsync(id);
+    var result = await _service.ReviewService.GetReviewsByMovieAsync(id, paging);
 
     return Ok(result);
   }

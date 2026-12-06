@@ -3,6 +3,7 @@ using Movie.Core.DomainContracts;
 using Movie.Core.DTOs.Actor;
 using Movie.Core.Exceptions;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 using Movie.Services.Mappers;
 
 namespace Movie.Services;
@@ -13,11 +14,11 @@ public class ActorService : IActorService
 
   public ActorService(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
-  public async Task<IEnumerable<ActorDto>> GetActorsAsync()
+  public async Task<PagedResult<ActorDto>> GetActorsAsync(PagingParameters paging)
   {
-    var actors = await _unitOfWork.ActorRepository.FetchAsync();
+    var actors = await _unitOfWork.ActorRepository.FetchAsync(paging);
 
-    return [.. actors.Select(ActorMapper.ToDto)];
+    return actors.Map(a => ActorMapper.ToDto(a));
   }
 
   public async Task<ActorDto> GetActorAsync(Guid id)
@@ -60,11 +61,11 @@ public class ActorService : IActorService
     await _unitOfWork.CompleteAsync();
   }
 
-  public async Task<IEnumerable<MovieActorDto>> GetActorsByMovieAsync(Guid movieId)
+  public async Task<PagedResult<MovieActorDto>> GetActorsByMovieAsync(Guid movieId, PagingParameters paging)
   {
-    var data = await _unitOfWork.ActorRepository.FetchMovieActorsByMovieAsync(movieId);
+    var data = await _unitOfWork.ActorRepository.FetchMovieActorsByMovieAsync(movieId, paging);
 
-    return [.. data.Select(ActorMapper.ToMovieActorDto)];
+    return data.Map(ma => ActorMapper.ToMovieActorDto(ma));
   }
 
   public async Task<MovieActorDto?> GetMovieActorAsync(Guid id)

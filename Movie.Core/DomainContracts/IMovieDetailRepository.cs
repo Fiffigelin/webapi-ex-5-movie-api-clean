@@ -1,13 +1,13 @@
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 
 namespace Movie.Core.DomainContracts;
 
 public interface IMovieDetailsRepository
 {
-  Task<IEnumerable<MovieDetails>> FetchAsync();
+  Task<PagedResult<MovieDetails>> FetchAsync(PagingParameters paging);
   Task<MovieDetails?> FetchByIdAsync(Guid id, bool trackChanges = false);
   Task<MovieDetails?> FetchByMovieIdAsync(Guid movieId);
   Task<bool> ExistsForMovieAsync(Guid movieId);

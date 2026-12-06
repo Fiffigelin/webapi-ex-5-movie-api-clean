@@ -2,16 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 
 namespace Movie.Core.DomainContracts;
 
 public interface IActorRepository
 {
-  Task<IEnumerable<Actor>> FetchAsync();
+  Task<PagedResult<Actor>> FetchAsync(PagingParameters paging);
   Task<Actor?> FetchByIdAsync(Guid id, bool trackChanges = false);
   Task<bool> ExistsAsync(Guid id);
 
-  Task<IEnumerable<MovieActor>> FetchMovieActorsByMovieAsync(Guid movieId);
+  Task<PagedResult<MovieActor>> FetchMovieActorsByMovieAsync(Guid movieId, PagingParameters paging);
   Task<MovieActor?> FetchMovieActorByIdAsync(Guid id);
   Task<bool> MovieActorExistsAsync(Guid movieId, Guid actorId);
 

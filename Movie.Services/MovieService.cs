@@ -4,6 +4,7 @@ using Movie.Core.DTOs.Movie;
 using Movie.Core.DTOs.MovieDetail;
 using Movie.Core.Exceptions;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 using Movie.Core.ViewModels;
 using Movie.Services.Mappers;
 
@@ -15,11 +16,12 @@ public class MovieServic : IMovieService
 
   public MovieServic(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
-  public async Task<IEnumerable<MovieDto>> GetFiltreredMoviesAsync(string? genre, int? year, string? actor)
+  public async Task<PagedResult<MovieDto>> GetFiltreredMoviesAsync(
+    string? genre, int? year, string? actor, PagingParameters paging)
   {
-    var movies = await _unitOfWork.MovieRepository.FetchAsync(genre, year, actor);
+    var movies = await _unitOfWork.MovieRepository.FetchAsync(genre, year, actor, paging);
 
-    return [.. movies.Select(MovieMapper.ToDto)];
+    return movies.Map(m => MovieMapper.ToDto(m));
   }
 
   public async Task<MovieDto> GetMovieAsync(Guid id)
@@ -46,9 +48,9 @@ public class MovieServic : IMovieService
     return MovieDetailMapper.ToDto(movieDetail);
   }
 
-  public async Task<IEnumerable<MovieViewModel>> GetViewModelsAsync()
+  public async Task<PagedResult<MovieViewModel>> GetViewModelsAsync(PagingParameters paging)
   {
-    return await _unitOfWork.MovieRepository.FetchViewModelsAsync();
+    return await _unitOfWork.MovieRepository.FetchViewModelsAsync(paging);
   }
 
   public async Task<MovieViewModel> GetViewModelAsync(Guid id)

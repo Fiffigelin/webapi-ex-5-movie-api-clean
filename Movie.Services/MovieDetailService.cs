@@ -3,6 +3,7 @@ using Movie.Core.DomainContracts;
 using Movie.Core.DTOs.MovieDetail;
 using Movie.Core.Exceptions;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 using Movie.Services.Mappers;
 
 namespace Movie.Services;
@@ -13,11 +14,11 @@ public class MovieDetailService : IMovieDetailService
 
   public MovieDetailService(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
-  public async Task<IEnumerable<MovieDetailsDto>> GetMovieDetailsAsync()
+  public async Task<PagedResult<MovieDetailsDto>> GetMovieDetailsAsync(PagingParameters paging)
   {
-    var details = await _unitOfWork.MovieDetailsRepository.FetchAsync();
+    var details = await _unitOfWork.MovieDetailsRepository.FetchAsync(paging);
 
-    return [.. details.Select(MovieDetailMapper.ToDto)];
+    return details.Map(d => MovieDetailMapper.ToDto(d));
   }
 
   public async Task<MovieDetailsDto> GetMovieDetailAsync(Guid id)

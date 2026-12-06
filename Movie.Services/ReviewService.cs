@@ -3,6 +3,7 @@ using Movie.Core.DomainContracts;
 using Movie.Core.DTOs.Review;
 using Movie.Core.Exceptions;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 using Movie.Services.Mappers;
 
 namespace Movie.Services;
@@ -12,11 +13,11 @@ public class ReviewService : IReviewService
   private readonly IUnitOfWork _unitOfWork;
   public ReviewService(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
-  public async Task<IEnumerable<ReviewDto>> GetReviewsAsync()
+  public async Task<PagedResult<ReviewDto>> GetReviewsAsync(PagingParameters paging)
   {
-    var reviews = await _unitOfWork.ReviewRepository.FetchAsync();
+    var reviews = await _unitOfWork.ReviewRepository.FetchAsync(paging);
 
-    return [.. reviews.Select(ReviewMapper.ToDto)];
+    return reviews.Map(r => ReviewMapper.ToDto(r));
   }
 
   public async Task<ReviewDto> GetReviewAsync(Guid id)
@@ -26,16 +27,16 @@ public class ReviewService : IReviewService
     return ReviewMapper.ToDto(review);
   }
 
-  public async Task<IEnumerable<ReviewDto>> GetReviewsByMovieAsync(Guid id)
+  public async Task<PagedResult<ReviewDto>> GetReviewsByMovieAsync(Guid id, PagingParameters paging)
   {
     if (await DoesMovieExist(id) == false)
     {
       throw new NotFoundException($"Movie with id {id} was not found.");
     }
 
-    var reviews = await _unitOfWork.ReviewRepository.FetchByMovieIdAsync(id);
+    var reviews = await _unitOfWork.ReviewRepository.FetchByMovieIdAsync(id, paging);
 
-    return [.. reviews.Select(ReviewMapper.ToDto)];
+    return reviews.Map(r => ReviewMapper.ToDto(r));
   }
 
   public async Task<ReviewDto> CreateReviewAsync(Guid id, CreateReviewDto dto)

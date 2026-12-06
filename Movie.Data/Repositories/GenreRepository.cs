@@ -5,7 +5,9 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Movie.Core.DomainContracts;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 using Movie.Data.Context;
+using Movie.Data.Extensions;
 
 namespace Movie.Data.Repositories;
 
@@ -20,8 +22,15 @@ public class GenreRepository : IGenreRepository
     await _context.Genre.AnyAsync(g => g.Id == id);
 
 
-  public async Task<IEnumerable<Genre>> FetchAsync() =>
-    await _context.Genre.AsNoTracking().ToListAsync();
+  public async Task<PagedResult<Genre>> FetchAsync(PagingParameters paging)
+  {
+    var query = _context.Genre.AsNoTracking();
+
+    return await query
+      .OrderBy(g => g.Name)
+      .ThenBy(g => g.Id)
+      .ToPagedResultAsync(paging);
+  }
 
   public async Task<Genre?> FetchByIdAsync(Guid id, bool trackChanges = false)
   {
@@ -29,13 +38,19 @@ public class GenreRepository : IGenreRepository
     return await query.FirstOrDefaultAsync(g => g.Id == id);
   }
 
-  public async Task<IEnumerable<Genre>> FetchByMovieIdAsync(Guid movieId) =>
-     await _context.MovieGenre
+  public async Task<PagedResult<Genre>> FetchByMovieIdAsync(Guid movieId, PagingParameters paging)
+  {
+    var query = _context.MovieGenre
       .AsNoTracking()
       .Include(mg => mg.Genre)
       .Where(mg => mg.MovieId == movieId)
-      .Select(mg => mg.Genre)
-      .ToListAsync();
+      .Select(mg => mg.Genre);
+
+    return await query
+      .OrderBy(g => g.Name)
+      .ThenBy(g => g.Id)
+      .ToPagedResultAsync(paging);
+  }
 
   public async Task<bool> MovieGenreExistsAsync(Guid movieId, Guid genreId) =>
     await _context.MovieGenre.AnyAsync(mg => mg.MovieId == movieId && mg.GenreId == genreId);

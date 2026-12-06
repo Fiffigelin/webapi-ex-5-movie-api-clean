@@ -5,7 +5,9 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Movie.Core.DomainContracts;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 using Movie.Data.Context;
+using Movie.Data.Extensions;
 
 namespace Movie.Data.Repositories;
 
@@ -15,8 +17,15 @@ public class ReviewRepository : IReviewRepository
 
   public ReviewRepository(MovieDbContext context) => _context = context;
 
-  public async Task<IEnumerable<Review>> FetchAsync() =>
-    await _context.Reviews.AsNoTracking().ToListAsync();
+  public async Task<PagedResult<Review>> FetchAsync(PagingParameters paging)
+  {
+    var query = _context.Reviews.AsNoTracking();
+
+    return await query
+      .OrderBy(r => r.MovieId)
+      .ThenBy(r => r.Id)
+      .ToPagedResultAsync(paging);
+  }
 
   public async Task<Review?> FetchByIdAsync(Guid id, bool trackChanges = false)
   {
@@ -24,11 +33,17 @@ public class ReviewRepository : IReviewRepository
     return await query.FirstOrDefaultAsync(r => r.Id == id);
   }
 
-  public async Task<IEnumerable<Review>> FetchByMovieIdAsync(Guid movieId) =>
-    await _context.Reviews
+  public async Task<PagedResult<Review>> FetchByMovieIdAsync(Guid movieId, PagingParameters paging)
+  {
+    var query = _context.Reviews
       .AsNoTracking()
-      .Where(r => r.MovieId == movieId)
-      .ToListAsync();
+      .Where(r => r.MovieId == movieId);
+
+    return await query
+      .OrderBy(r => r.ReviewerName)
+      .ThenBy(r => r.Id)
+      .ToPagedResultAsync(paging);
+  }
 
   public void Add(Review review) =>
     _context.Reviews.Add(review);

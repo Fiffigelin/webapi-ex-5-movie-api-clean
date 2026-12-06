@@ -1,11 +1,9 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Contracts;
 using Movie.Core.DTOs.Actor;
-using Movie.Core.Models;
+using Movie.Core.Paging;
 
 namespace MovieApi.Controllers;
 
@@ -22,9 +20,10 @@ public class ActorsController : ControllerBase
   /// </summary>
   /// <returns>En lista med samtliga skådespelare.</returns>
   [HttpGet]
-  public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors()
+  public async Task<ActionResult<PagedResult<ActorDto>>> GetActors(
+    [FromQuery] PagingParameters paging)
   {
-    var result = await _service.ActorService.GetActorsAsync();
+    var result = await _service.ActorService.GetActorsAsync(paging);
 
     return Ok(result);
   }
@@ -92,9 +91,10 @@ public class ActorsController : ControllerBase
   /// <param name="id">ID för filmen vars skådespelare ska hämtas.</param>
   /// <returns>En lista med filmens skådespelare och deras roller.</returns>
   [HttpGet("~/api/movies/{id}/actors")]
-  public async Task<ActionResult<IEnumerable<MovieActorDto>>> GetActorsByMovie(Guid id)
+  public async Task<ActionResult<PagedResult<MovieActorDto>>> GetActorsByMovie(Guid id,
+  [FromQuery] PagingParameters paging)
   {
-    var result = await _service.ActorService.GetActorsByMovieAsync(id);
+    var result = await _service.ActorService.GetActorsByMovieAsync(id, paging);
 
     return Ok(result);
   }

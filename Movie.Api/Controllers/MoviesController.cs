@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Movie.Contracts;
 using Movie.Core.DTOs.Movie;
 using Movie.Core.DTOs.MovieDetail;
+using Movie.Core.Paging;
 using Movie.Core.ViewModels;
 
 namespace MovieApi.Controllers;
@@ -31,9 +32,10 @@ public class MoviesController : ControllerBase
   public async Task<ActionResult<IEnumerable<MovieDto>>> GetFilteredMovies(
     [FromQuery] string? genre,
     [FromQuery] int? year,
-    [FromQuery] string? actor)
+    [FromQuery] string? actor,
+    [FromQuery] PagingParameters paging)
   {
-    var result = await _service.MovieService.GetFiltreredMoviesAsync(genre, year, actor);
+    var result = await _service.MovieService.GetFiltreredMoviesAsync(genre, year, actor, paging);
 
     return Ok(result);
   }
@@ -114,9 +116,10 @@ public class MoviesController : ControllerBase
   /// </summary>
   /// <returns>En lista med kompletta filmer och tillhörande information.</returns>
   [HttpGet("~/api/movies-view")]
-  public async Task<ActionResult<IEnumerable<MovieViewModel>>> GetMoviesViewModel()
+  public async Task<ActionResult<IEnumerable<MovieViewModel>>> GetMoviesViewModel(
+    [FromQuery] PagingParameters paging)
   {
-    var result = await _service.MovieService.GetViewModelsAsync();
+    var result = await _service.MovieService.GetViewModelsAsync(paging);
 
     return Ok(result);
   }
