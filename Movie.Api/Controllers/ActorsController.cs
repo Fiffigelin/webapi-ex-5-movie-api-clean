@@ -15,10 +15,7 @@ public class ActorsController : ControllerBase
 {
   private readonly IServiceManager _service;
 
-  public ActorsController(IServiceManager service)
-  {
-    _service = service;
-  }
+  public ActorsController(IServiceManager service) => _service = service;
 
   /// <summary>
   /// Hämtar alla skådespelare.
