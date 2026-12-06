@@ -1,11 +1,12 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Movie.Core.DomainContracts;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 using Movie.Data.Context;
+using Movie.Data.Extensions;
 
 namespace Movie.Data.Repositories;
 
@@ -15,8 +16,14 @@ public class ActorRepository : IActorRepository
 
   public ActorRepository(MovieDbContext context) => _context = context;
 
-  public async Task<IEnumerable<Actor>> FetchAsync() =>
-    await _context.Actors.AsNoTracking().ToListAsync();
+  public async Task<PagedResult<Actor>> FetchAsync(PagingParameters paging)
+  {
+    var query = _context.Actors.AsNoTracking();
+
+    return await query
+    .OrderBy(m => m.Name).ThenBy(m => m.Id)
+    .ToPagedResultAsync(paging);
+  }
 
   public async Task<Actor?> FetchByIdAsync(Guid id, bool trackChanges = false)
   {
@@ -27,12 +34,17 @@ public class ActorRepository : IActorRepository
   public async Task<bool> ExistsAsync(Guid id) =>
       await _context.Actors.AnyAsync(a => a.Id == id);
 
-  public async Task<IEnumerable<MovieActor>> FetchMovieActorsByMovieAsync(Guid movieId) =>
-      await _context.MovieActors
-          .AsNoTracking()
-          .Include(ma => ma.Actor)
-          .Where(ma => ma.MovieId == movieId)
-          .ToListAsync();
+  public async Task<PagedResult<MovieActor>> FetchMovieActorsByMovieAsync(Guid movieId, PagingParameters paging)
+  {
+    var query = _context.MovieActors
+            .AsNoTracking()
+            .Include(ma => ma.Actor)
+            .Where(ma => ma.MovieId == movieId);
+
+    return await query
+      .OrderBy(m => m.Role).ThenBy(m => m.Id)
+      .ToPagedResultAsync(paging);
+  }
 
   public async Task<MovieActor?> FetchMovieActorByIdAsync(Guid id) =>
       await _context.MovieActors
