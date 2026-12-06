@@ -4,10 +4,14 @@ public class ServiceManager : IServiceManager
 {
   public IActorService ActorService { get; }
 
+  public IMovieService MovieService { get; }
+
   public ServiceManager(
-    IActorService actorService
+    IActorService actorService,
+    IMovieService movieService
   )
   {
     ActorService = actorService;
+    MovieService = movieService;
   }
 }
