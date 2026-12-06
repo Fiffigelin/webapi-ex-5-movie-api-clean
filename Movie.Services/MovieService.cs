@@ -1,0 +1,104 @@
+using Movie.Contracts;
+using Movie.Core.DomainContracts;
+using Movie.Core.DTOs.Movie;
+using Movie.Core.DTOs.MovieDetail;
+using Movie.Core.Exceptions;
+using Movie.Core.Models;
+using Movie.Core.ViewModels;
+using Movie.Services.Mappers;
+
+namespace Movie.Services;
+
+public class MovieServic : IMovieService
+{
+  private readonly IUnitOfWork _unitOfWork;
+
+  public MovieServic(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
+
+  public async Task<IEnumerable<MovieDto>> GetFiltreredMoviesAsync(string? genre, int? year, string? actor)
+  {
+    var movies = await _unitOfWork.MovieRepository.FetchAsync(genre, year, actor);
+
+    return [.. movies.Select(MovieMapper.ToDto)];
+  }
+
+  public async Task<MovieDto> GetMovieAsync(Guid id)
+  {
+    var movie = await GetMovieOrThrowAsync(id);
+
+    return MovieMapper.ToDto(movie);
+  }
+
+  public async Task<MovieDetailsDto> GetMovieDetailByMovie(Guid id)
+  {
+    if (await DoesMovieExist(id) == false)
+    {
+      throw new NotFoundException($"Movie with id {id} was not found.");
+    }
+
+    var movieDetail = await _unitOfWork.MovieRepository.FetchMovieDetailsByMovieIdAsync(id);
+
+    if (movieDetail is null)
+    {
+      throw new NotFoundException($"Movie detail to movie with id {id} was not found.");
+    }
+
+    return MovieDetailMapper.ToDto(movieDetail);
+  }
+
+  public async Task<IEnumerable<MovieViewModel>> GetViewModelsAsync()
+  {
+    return await _unitOfWork.MovieRepository.FetchViewModelsAsync();
+  }
+
+  public async Task<MovieViewModel> GetViewModelAsync(Guid id)
+  {
+    var viewModel = await _unitOfWork.MovieRepository.FetchViewModelByIdAsync(id);
+
+    if (viewModel is null)
+    {
+      throw new NotFoundException($"Movie data for movie with id {id} was not found.");
+    }
+
+    return viewModel;
+  }
+
+  public async Task<MovieDto> CreateMovieAsync(CreateMovieDto dto)
+  {
+    var movie = MovieMapper.ToEntity(dto);
+
+    _unitOfWork.MovieRepository.Add(movie);
+    await _unitOfWork.CompleteAsync();
+
+    return MovieMapper.ToDto(movie);
+  }
+  public async Task UpdateMovieAsync(Guid id, UpdateMovieDto dto)
+  {
+    var movie = await GetMovieOrThrowAsync(id, trackChanges: true);
+
+    movie.Title = dto.Title;
+    movie.Year = dto.Year;
+    movie.Duration = dto.Duration;
+
+    _unitOfWork.MovieRepository.Update(movie);
+    await _unitOfWork.CompleteAsync();
+  }
+  public async Task DeleteMovieAsync(Guid id)
+  {
+    var movie = await GetMovieOrThrowAsync(id, trackChanges: true);
+
+    _unitOfWork.MovieRepository.Remove(movie);
+    await _unitOfWork.CompleteAsync();
+  }
+
+  private async Task<MovieModel> GetMovieOrThrowAsync(Guid id, bool trackChanges = false)
+  {
+    return await _unitOfWork.MovieRepository.FetchByIdAsync(id, trackChanges)
+      ?? throw new NotFoundException($"Movie with id {id} was not found.");
+  }
+
+  private async Task<bool> DoesMovieExist(Guid id)
+  {
+    return await _unitOfWork.MovieRepository.ExistsAsync(id);
+  }
+}
