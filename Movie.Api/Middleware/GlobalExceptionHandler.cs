@@ -1,0 +1,37 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Movie.Core.Exceptions;
+
+namespace Movie.Api.Middleware;
+
+public class GlobalExceptionHandler : IExceptionHandler
+{
+  public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception ex, CancellationToken ct)
+  {
+    var (status, title) = ex switch
+    {
+      NotFoundException => (StatusCodes.Status404NotFound, "Not Found"),
+      ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
+      BadRequestException => (StatusCodes.Status400BadRequest, "Bad Request"),
+      _ => (0, "")
+    };
+
+    if (status == 0) return false;   // okänt fel
+
+    var problem = new ProblemDetails
+    {
+      Status = status,
+      Title = title,
+      Detail = ex.Message,
+      Instance = context.Request.Path
+    };
+
+    context.Response.StatusCode = status;
+    await context.Response.WriteAsJsonAsync(problem, options: null, contentType: "application/problem+json", cancellationToken: ct);
+    return true;
+  }
+}

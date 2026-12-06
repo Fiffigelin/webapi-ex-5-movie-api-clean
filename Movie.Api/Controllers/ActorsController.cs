@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Movie.Core.DomainContracts;
+using Movie.Contracts;
 using Movie.Core.DTOs.Actor;
 using Movie.Core.Models;
 
@@ -13,12 +13,9 @@ namespace MovieApi.Controllers;
 [ApiController]
 public class ActorsController : ControllerBase
 {
-  private readonly IUnitOfWork _unitOfWork;
+  private readonly IServiceManager _service;
 
-  public ActorsController(IUnitOfWork unitOfWork)
-  {
-    _unitOfWork = unitOfWork;
-  }
+  public ActorsController(IServiceManager service) => _service = service;
 
   /// <summary>
   /// Hämtar alla skådespelare.
@@ -27,11 +24,7 @@ public class ActorsController : ControllerBase
   [HttpGet]
   public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors()
   {
-    var data = await _unitOfWork.ActorRepository.FetchAsync();
-
-    var result = data
-        .Select(MapEntityToDto)
-        .ToList();
+    var result = await _service.ActorService.GetActorsAsync();
 
     return Ok(result);
   }
@@ -44,14 +37,9 @@ public class ActorsController : ControllerBase
   [HttpGet("{id}")]
   public async Task<ActionResult<ActorDto>> GetActor(Guid id)
   {
-    var data = await _unitOfWork.ActorRepository.FetchByIdAsync(id);
+    var result = await _service.ActorService.GetActorAsync(id);
 
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    return Ok(MapEntityToDto(data));
+    return Ok(result);
   }
 
   /// <summary>
@@ -62,17 +50,12 @@ public class ActorsController : ControllerBase
   [HttpPost]
   public async Task<ActionResult<ActorDto>> CreateActor(CreateActorDto dto)
   {
-    var data = MapDtoToEntity(dto);
-
-    _unitOfWork.ActorRepository.Add(data);
-    await _unitOfWork.CompleteAsync();
-
-    var result = MapEntityToDto(data);
+    var result = await _service.ActorService.CreateActorAsync(dto);
 
     return CreatedAtAction(
-        nameof(GetActor),
-        new { id = result.Id },
-        result);
+      nameof(GetActor),
+      new { id = result.Id },
+      result);
   }
 
   /// <summary>
@@ -84,18 +67,7 @@ public class ActorsController : ControllerBase
   [HttpPut("{id}")]
   public async Task<IActionResult> UpdateActor(Guid id, UpdateActorDto dto)
   {
-
-    var data = await _unitOfWork.ActorRepository.FetchByIdAsync(id, trackChanges: true);
-
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    data.Name = dto.Name;
-    data.BirthYear = dto.BirthYear;
-
-    await _unitOfWork.CompleteAsync();
+    await _service.ActorService.UpdateActorAsync(id, dto);
 
     return NoContent();
   }
@@ -108,15 +80,7 @@ public class ActorsController : ControllerBase
   [HttpDelete("{id}")]
   public async Task<IActionResult> DeleteActor(Guid id)
   {
-    var actor = await _unitOfWork.ActorRepository.FetchByIdAsync(id, trackChanges: true);
-
-    if (actor is null)
-    {
-      return NotFound("Actor not found.");
-    }
-
-    _unitOfWork.ActorRepository.Remove(actor);
-    await _unitOfWork.CompleteAsync();
+    await _service.ActorService.DeleteActorAsync(id);
 
     return NoContent();
   }
@@ -130,14 +94,7 @@ public class ActorsController : ControllerBase
   [HttpGet("~/api/movies/{id}/actors")]
   public async Task<ActionResult<IEnumerable<MovieActorDto>>> GetActorsByMovie(Guid id)
   {
-    var data = await _unitOfWork.ActorRepository.FetchMovieActorsByMovieAsync(id);
-
-    if (data is null || !data.Any())
-    {
-      return NotFound("No actors found for the specified movie.");
-    }
-
-    var result = data.Select(MapActorWithRole).ToList();
+    var result = await _service.ActorService.GetActorsByMovieAsync(id);
 
     return Ok(result);
   }
@@ -152,32 +109,7 @@ public class ActorsController : ControllerBase
   [HttpPost("~/api/movies/{movieId}/actors/{actorId}")]
   public async Task<ActionResult<MovieActorDto>> AddActorToMovie(Guid movieId, Guid actorId, CreateMovieActorDto dto)
   {
-    var actor = await _unitOfWork.ActorRepository.FetchByIdAsync(actorId);
-
-    if (actor is null)
-    {
-      return NotFound("Actor not found.");
-    }
-
-    var movieExists = await _unitOfWork.MovieRepository.ExistsAsync(movieId);
-
-    if (!movieExists)
-    {
-      return NotFound("Could not add actor if movie doesn't exists.");
-    }
-
-    var data = MapMovieActorEntity(movieId, actorId, dto);
-
-    _unitOfWork.ActorRepository.AddMovieActor(data);
-    await _unitOfWork.CompleteAsync();
-
-    var result = new MovieActorDto()
-    {
-      Id = data.Id,
-      Name = actor.Name,
-      BirthYear = actor.BirthYear,
-      Role = data.Role
-    };
+    var result = await _service.ActorService.AddActorToMovieAsync(movieId, actorId, dto);
 
     return CreatedAtAction(
     nameof(GetMovieActorById),
@@ -195,62 +127,8 @@ public class ActorsController : ControllerBase
   [HttpGet("~/api/movie-actors/{id}")]
   public async Task<ActionResult<MovieActorDto>> GetMovieActorById(Guid id)
   {
-    var data = await _unitOfWork.ActorRepository.FetchMovieActorByIdAsync(id);
-
-    if (data is null)
-    {
-      return NotFound();
-    }
-
-    var result = new MovieActorDto()
-    {
-      Id = data.Id,
-      Name = data.Actor.Name,
-      Role = data.Role
-    };
+    var result = await _service.ActorService.GetMovieActorAsync(id);
 
     return Ok(result);
-  }
-
-  private static Actor MapDtoToEntity(CreateActorDto dto)
-  {
-    return new Actor()
-    {
-      Id = Guid.NewGuid(),
-      Name = dto.Name,
-      BirthYear = dto.BirthYear
-    };
-  }
-
-  private static ActorDto MapEntityToDto(Actor actor)
-  {
-    return new ActorDto()
-    {
-      Id = actor.Id,
-      Name = actor.Name,
-      BirthYear = actor.BirthYear
-    };
-  }
-
-  private static MovieActorDto MapActorWithRole(MovieActor movieActor)
-  {
-    return new MovieActorDto()
-    {
-      Id = movieActor.Id,
-      Name = movieActor.Actor.Name,
-      BirthYear = movieActor.Actor.BirthYear,
-      Role = movieActor.Role
-    };
-  }
-
-  private static MovieActor MapMovieActorEntity(Guid movieId, Guid actorId, CreateMovieActorDto dto)
-  {
-    return new MovieActor()
-    {
-      Id = Guid.NewGuid(),
-      MovieId = movieId,
-      ActorId = actorId,
-      Role = dto.Role
-    };
   }
 }

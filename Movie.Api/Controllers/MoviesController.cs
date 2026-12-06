@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Movie.Core.DomainContracts;
+using Movie.Contracts;
 using Movie.Core.DTOs.Movie;
 using Movie.Core.DTOs.MovieDetail;
-using Movie.Core.Models;
 using Movie.Core.ViewModels;
 
 namespace MovieApi.Controllers;
@@ -15,11 +13,11 @@ namespace MovieApi.Controllers;
 [ApiController]
 public class MoviesController : ControllerBase
 {
-  private readonly IUnitOfWork _unitOfWork;
+  private readonly IServiceManager _service;
 
-  public MoviesController(IUnitOfWork unitOfWork)
+  public MoviesController(IServiceManager service)
   {
-    _unitOfWork = unitOfWork;
+    _service = service;
   }
 
   /// <summary>
@@ -35,11 +33,7 @@ public class MoviesController : ControllerBase
     [FromQuery] int? year,
     [FromQuery] string? actor)
   {
-    var data = await _unitOfWork.MovieRepository.FetchAsync(genre, year, actor);
-
-    var result = data
-        .Select(MapEntityToDto)
-        .ToList();
+    var result = await _service.MovieService.GetFiltreredMoviesAsync(genre, year, actor);
 
     return Ok(result);
   }
@@ -52,14 +46,9 @@ public class MoviesController : ControllerBase
   [HttpGet("{id}")]
   public async Task<ActionResult<MovieDto>> GetMovie(Guid id)
   {
-    var data = await _unitOfWork.MovieRepository.FetchByIdAsync(id);
+    var result = await _service.MovieService.GetMovieAsync(id);
 
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    return Ok(MapEntityToDto(data));
+    return Ok(result);
   }
 
   /// <summary>
@@ -68,20 +57,14 @@ public class MoviesController : ControllerBase
   /// <param name="dto">Filmens titel, premiärår och speltid.</param>
   /// <returns>Den skapade filmen.</returns>
   [HttpPost]
-  [HttpPost]
   public async Task<ActionResult<MovieDto>> CreateMovie(CreateMovieDto dto)
   {
-    var data = MapDtoToEntity(dto);
-
-    _unitOfWork.MovieRepository.Add(data);
-    await _unitOfWork.CompleteAsync();
-
-    var result = MapEntityToDto(data);
+    var result = await _service.MovieService.CreateMovieAsync(dto);
 
     return CreatedAtAction(
-        nameof(GetMovie),
-        new { id = data.Id },
-        result);
+      nameof(GetMovie),
+      new { id = result.Id },
+      result);
   }
 
   /// <summary>
@@ -93,24 +76,7 @@ public class MoviesController : ControllerBase
   [HttpPut("{id}")]
   public async Task<IActionResult> UpdateMovie(Guid id, UpdateMovieDto dto)
   {
-    var data = await _unitOfWork.MovieRepository.FetchByIdAsync(id, trackChanges: true);
-
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    if (id != data.Id)
-    {
-      return BadRequest();
-    }
-
-    data.Title = dto.Title;
-    data.Year = dto.Year;
-    data.Duration = dto.Duration;
-
-    _unitOfWork.MovieRepository.Update(data);
-    await _unitOfWork.CompleteAsync();
+    await _service.MovieService.UpdateMovieAsync(id, dto);
 
     return NoContent();
   }
@@ -124,15 +90,7 @@ public class MoviesController : ControllerBase
   [HttpDelete("{id}")]
   public async Task<IActionResult> DeleteMovie(Guid id)
   {
-    var data = await _unitOfWork.MovieRepository.FetchByIdAsync(id, trackChanges: true);
-
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    _unitOfWork.MovieRepository.Remove(data);
-    await _unitOfWork.CompleteAsync();
+    await _service.MovieService.DeleteMovieAsync(id);
 
     return NoContent();
   }
@@ -145,20 +103,7 @@ public class MoviesController : ControllerBase
   [HttpGet("~/api/movies/{id}/moviedetails")]
   public async Task<ActionResult<MovieDetailsDto>> GetMovieDetailByMovie(Guid id)
   {
-    var data = await _unitOfWork.MovieDetailsRepository.FetchByMovieIdAsync(id);
-
-    if (data is null)
-    {
-      return NotFound();
-    }
-
-    var result = new MovieDetailsDto()
-    {
-      Id = data.Id,
-      Synopsis = data.Synopsis,
-      Language = data.Language,
-      Budget = data.Budget
-    };
+    var result = await _service.MovieService.GetMovieDetailByMovie(id);
 
     return Ok(result);
   }
@@ -171,14 +116,9 @@ public class MoviesController : ControllerBase
   [HttpGet("~/api/movies-view")]
   public async Task<ActionResult<IEnumerable<MovieViewModel>>> GetMoviesViewModel()
   {
-    var data = await _unitOfWork.MovieRepository.FetchViewModelsAsync();
+    var result = await _service.MovieService.GetViewModelsAsync();
 
-    if (data is null)
-    {
-      return NotFound();
-    }
-
-    return Ok(data);
+    return Ok(result);
   }
 
   /// <summary>
@@ -190,35 +130,8 @@ public class MoviesController : ControllerBase
   [HttpGet("~/api/movies-view/{id}")]
   public async Task<ActionResult<MovieViewModel>> GetMovieViewModel(Guid id)
   {
-    var data = await _unitOfWork.MovieRepository.FetchViewModelByIdAsync(id);
+    var result = await _service.MovieService.GetViewModelAsync(id);
 
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    return Ok(data);
-  }
-
-  private static MovieDto MapEntityToDto(MovieModel movie)
-  {
-    return new MovieDto()
-    {
-      Id = movie.Id,
-      Title = movie.Title,
-      Year = movie.Year,
-      Duration = movie.Duration
-    };
-  }
-
-  private static MovieModel MapDtoToEntity(CreateMovieDto dto)
-  {
-    return new MovieModel()
-    {
-      Id = Guid.NewGuid(),
-      Title = dto.Title,
-      Year = dto.Year,
-      Duration = dto.Duration
-    };
+    return Ok(result);
   }
 }

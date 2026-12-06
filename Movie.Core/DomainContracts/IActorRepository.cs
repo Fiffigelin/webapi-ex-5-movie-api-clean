@@ -16,6 +16,7 @@ public interface IActorRepository
   Task<bool> MovieActorExistsAsync(Guid movieId, Guid actorId);
 
   void Add(Actor actor);
+  void Update(Actor actor);
   void Remove(Actor actor);
   void AddMovieActor(MovieActor movieActor);
 }

@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Movie.Core.DomainContracts;
+using Movie.Contracts;
 using Movie.Core.DTOs.Review;
-using Movie.Core.Models;
 
 namespace MovieApi.Controllers;
 
@@ -13,9 +11,9 @@ namespace MovieApi.Controllers;
 [ApiController]
 public class ReviewsController : ControllerBase
 {
-  private readonly IUnitOfWork _unitOfWork;
+  private readonly IServiceManager _service;
 
-  public ReviewsController(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
+  public ReviewsController(IServiceManager service) => _service = service;
 
   /// <summary>
   /// Hämtar alla recensioner som finns registrerade.
@@ -24,9 +22,7 @@ public class ReviewsController : ControllerBase
   [HttpGet]
   public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviews()
   {
-    var data = await _unitOfWork.ReviewRepository.FetchAsync();
-
-    var result = data.Select(MapEntityToDto).ToList();
+    var result = await _service.ReviewService.GetReviewsAsync();
 
     return Ok(result);
   }
@@ -39,14 +35,9 @@ public class ReviewsController : ControllerBase
   [HttpGet("{id}")]
   public async Task<ActionResult<ReviewDto>> GetReview(Guid id)
   {
-    var data = await _unitOfWork.ReviewRepository.FetchByIdAsync(id);
+    var result = await _service.ReviewService.GetReviewAsync(id);
 
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    return Ok(MapEntityToDto(data));
+    return Ok(result);
   }
 
   /// <summary>
@@ -55,11 +46,9 @@ public class ReviewsController : ControllerBase
   /// <param name="id">ID för filmen vars recensioner ska hämtas.</param>
   /// <returns>En lista med filmens recensioner.</returns>
   [HttpGet("~/api/movies/{id}/reviews")]
-  public async Task<ActionResult<ReviewDto>> GetReviewByMovie(Guid id)
+  public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviewsByMovie(Guid id)
   {
-    var data = await _unitOfWork.ReviewRepository.FetchByMovieIdAsync(id);
-
-    var result = data.Select(MapEntityToDto).ToList();
+    var result = await _service.ReviewService.GetReviewsByMovieAsync(id);
 
     return Ok(result);
   }
@@ -73,24 +62,12 @@ public class ReviewsController : ControllerBase
   [HttpPost("~/api/movies/{id}/reviews")]
   public async Task<ActionResult<ReviewDto>> CreateReview(Guid id, CreateReviewDto dto)
   {
-    var movieExists = await _unitOfWork.MovieRepository.FetchByIdAsync(id);
-
-    if (movieExists == null)
-    {
-      return NotFound();
-    }
-
-    var data = MapDtoToEntity(id, dto);
-
-    _unitOfWork.ReviewRepository.Add(data);
-    await _unitOfWork.CompleteAsync();
-
-    var result = MapEntityToDto(data);
+    var result = await _service.ReviewService.CreateReviewAsync(id, dto);
 
     return CreatedAtAction(
-        nameof(GetReview),
-        new { id = data.Id },
-        result);
+      nameof(GetReview),
+      new { id = result.Id },
+      result);
   }
 
   /// <summary>
@@ -102,25 +79,7 @@ public class ReviewsController : ControllerBase
   [HttpPut("{id}")]
   public async Task<IActionResult> UpdateReview(Guid id, UpdateReviewDto dto)
   {
-
-    var data = await _unitOfWork.ReviewRepository.FetchByIdAsync(id, trackChanges: true);
-
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    if (id != data.Id)
-    {
-      return BadRequest();
-    }
-
-    data.ReviewerName = dto.ReviewerName;
-    data.Comment = dto.Comment;
-    data.Rating = dto.Rating;
-
-    _unitOfWork.ReviewRepository.Update(data);
-    await _unitOfWork.CompleteAsync();
+    await _service.ReviewService.UpdateReviewAsync(id, dto);
 
     return NoContent();
   }
@@ -133,39 +92,8 @@ public class ReviewsController : ControllerBase
   [HttpDelete("{id}")]
   public async Task<IActionResult> DeleteReview(Guid id)
   {
-    var review = await _unitOfWork.ReviewRepository.FetchByIdAsync(id, trackChanges: true);
-
-    if (review == null)
-    {
-      return NotFound();
-    }
-
-    _unitOfWork.ReviewRepository.Remove(review);
-    await _unitOfWork.CompleteAsync();
+    await _service.ReviewService.DeleteReviewAsync(id);
 
     return NoContent();
-  }
-
-  private static Review MapDtoToEntity(Guid movieId, CreateReviewDto dto)
-  {
-    return new Review()
-    {
-      Id = Guid.NewGuid(),
-      ReviewerName = dto.ReviewerName,
-      Comment = dto.Comment,
-      Rating = dto.Rating,
-      MovieId = movieId
-    };
-  }
-
-  private static ReviewDto MapEntityToDto(Review data)
-  {
-    return new ReviewDto()
-    {
-      Id = data.Id,
-      ReviewerName = data.ReviewerName,
-      Comment = data.Comment,
-      Rating = data.Rating,
-    };
   }
 }

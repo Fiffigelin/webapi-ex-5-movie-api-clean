@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Movie.Core.DomainContracts;
+using Movie.Contracts;
 using Movie.Core.DTOs.MovieDetail;
-using Movie.Core.Models;
 
 namespace MovieApi.Controllers;
 
@@ -13,9 +11,9 @@ namespace MovieApi.Controllers;
 [ApiController]
 public class MovieDetailsController : ControllerBase
 {
-  private readonly IUnitOfWork _unitOfWork;
+  private readonly IServiceManager _service;
 
-  public MovieDetailsController(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
+  public MovieDetailsController(IServiceManager service) => _service = service;
 
   /// <summary>
   /// Hämtar alla filmdetaljer som finns registrerade.
@@ -24,9 +22,7 @@ public class MovieDetailsController : ControllerBase
   [HttpGet]
   public async Task<ActionResult<IEnumerable<MovieDetailsDto>>> GetMovieDetails()
   {
-    var data = await _unitOfWork.MovieDetailsRepository.FetchAsync();
-
-    var result = data.Select(MapEntityToDto).ToList();
+    var result = await _service.MovieDetailService.GetMovieDetailsAsync();
 
     return Ok(result);
   }
@@ -39,14 +35,9 @@ public class MovieDetailsController : ControllerBase
   [HttpGet("{id}")]
   public async Task<ActionResult<MovieDetailsDto>> GetMovieDetail(Guid id)
   {
-    var data = await _unitOfWork.MovieDetailsRepository.FetchByIdAsync(id);
+    var result = await _service.MovieDetailService.GetMovieDetailAsync(id);
 
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    return Ok(MapEntityToDto(data));
+    return Ok(result);
   }
 
   /// <summary>
@@ -58,29 +49,12 @@ public class MovieDetailsController : ControllerBase
   [HttpPost("~/api/movies/{movieId}/moviedetails")]
   public async Task<ActionResult<MovieDetailsDto>> CreateMovieDetail(Guid movieId, CreateMovieDetailsDto dto)
   {
-    var movie = await _unitOfWork.MovieRepository.FetchByIdAsync(movieId);
-
-    if (movie is null)
-    {
-      return NotFound();
-    }
-
-    if (movie.MovieDetails is not null)
-    {
-      return Conflict("This movie already has details");
-    }
-
-    var data = MapDtoToEntity(movieId, dto);
-
-    _unitOfWork.MovieDetailsRepository.Add(data);
-    await _unitOfWork.CompleteAsync();
-
-    var result = MapEntityToDto(data);
+    var result = await _service.MovieDetailService.CreateMovieDetailAsync(movieId, dto);
 
     return CreatedAtAction(
-        nameof(GetMovieDetail),
-        new { id = data.Id },
-        result);
+      nameof(GetMovieDetail),
+      new { id = result.Id },
+      result);
   }
 
   /// <summary>
@@ -92,25 +66,7 @@ public class MovieDetailsController : ControllerBase
   [HttpPut("{id}")]
   public async Task<IActionResult> UpdateMovieDetail(Guid id, UpdateMovieDetailsDto dto)
   {
-
-    var data = await _unitOfWork.MovieDetailsRepository.FetchByIdAsync(id, trackChanges: true);
-
-    if (data == null)
-    {
-      return NotFound();
-    }
-
-    if (id != data.Id)
-    {
-      return BadRequest();
-    }
-
-    data.Synopsis = dto.Synopsis;
-    data.Language = dto.Language;
-    data.Budget = dto.Budget;
-
-    _unitOfWork.MovieDetailsRepository.Update(data);
-    await _unitOfWork.CompleteAsync();
+    await _service.MovieDetailService.UpdateMovieDetailAsync(id, dto);
 
     return NoContent();
   }
@@ -123,38 +79,8 @@ public class MovieDetailsController : ControllerBase
   [HttpDelete("{id}")]
   public async Task<IActionResult> DeleteMovieDetail(Guid id)
   {
-    var movieDetail = await _unitOfWork.MovieDetailsRepository.FetchByIdAsync(id, trackChanges: true);
-
-    if (movieDetail == null)
-    {
-      return NotFound();
-    }
-
-    _unitOfWork.MovieDetailsRepository.Remove(movieDetail);
-    await _unitOfWork.CompleteAsync();
+    await _service.MovieDetailService.DeleteMovieDetailAsync(id);
 
     return NoContent();
-  }
-
-  private static MovieDetailsDto MapEntityToDto(MovieDetails movieDetails)
-  {
-    return new MovieDetailsDto()
-    {
-      Id = movieDetails.Id,
-      Synopsis = movieDetails.Synopsis,
-      Language = movieDetails.Language,
-      Budget = movieDetails.Budget,
-    };
-  }
-  private static MovieDetails MapDtoToEntity(Guid movieId, CreateMovieDetailsDto movieDetails)
-  {
-    return new MovieDetails()
-    {
-      Id = Guid.NewGuid(),
-      Synopsis = movieDetails.Synopsis,
-      Language = movieDetails.Language,
-      Budget = movieDetails.Budget,
-      MovieId = movieId
-    };
   }
 }
