@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Contracts;
 using Movie.Core.DTOs.MovieDetail;
+using Movie.Core.Paging;
 
 namespace MovieApi.Controllers;
 
@@ -20,9 +21,10 @@ public class MovieDetailsController : ControllerBase
   /// </summary>
   /// <returns>En lista med filmdetaljer, inklusive synopsis, språk och budget.</returns>
   [HttpGet]
-  public async Task<ActionResult<IEnumerable<MovieDetailsDto>>> GetMovieDetails()
+  public async Task<ActionResult<IEnumerable<MovieDetailsDto>>> GetMovieDetails(
+    [FromQuery] PagingParameters paging)
   {
-    var result = await _service.MovieDetailService.GetMovieDetailsAsync();
+    var result = await _service.MovieDetailService.GetMovieDetailsAsync(paging);
 
     return Ok(result);
   }

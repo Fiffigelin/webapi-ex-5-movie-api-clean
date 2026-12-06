@@ -1,11 +1,12 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Movie.Core.DomainContracts;
 using Movie.Core.Models;
+using Movie.Core.Paging;
 using Movie.Data.Context;
+using Movie.Data.Extensions;
 
 namespace Movie.Data.Repositories;
 
@@ -19,8 +20,14 @@ public class MovieDetailRepository : IMovieDetailsRepository
   public async Task<bool> ExistsForMovieAsync(Guid movieId) =>
     await _context.MovieDetails.AnyAsync(md => md.MovieId == movieId);
 
-  public async Task<IEnumerable<MovieDetails>> FetchAsync() =>
-    await _context.MovieDetails.AsNoTracking().ToListAsync();
+  public async Task<PagedResult<MovieDetails>> FetchAsync(PagingParameters paging)
+  {
+    var query = _context.MovieDetails.AsNoTracking();
+
+    return await query
+    .OrderBy(m => m.Language).ThenBy(m => m.Id)
+    .ToPagedResultAsync(paging);
+  }
 
   public async Task<MovieDetails?> FetchByIdAsync(Guid id, bool trackChanges = false)
   {
