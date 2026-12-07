@@ -15,6 +15,7 @@ public interface IMovieRepository
   Task<MovieViewModel?> FetchViewModelByIdAsync(Guid id);
   Task<bool> ExistsAsync(Guid id);
   Task<bool> DetailExistsByMovie(Guid id);
+  Task<bool> IsTitleUnique(string title);
 
   void Add(MovieModel movie);
   void Update(MovieModel movie);

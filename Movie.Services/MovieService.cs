@@ -67,6 +67,11 @@ public class MovieService : IMovieService
 
   public async Task<MovieDto> CreateMovieAsync(CreateMovieDto dto)
   {
+    if (await IsMovieTitleUnique(dto.Title) == false)
+    {
+      throw new ConflictException($"A movie with the title {dto.Title} already exists.");
+    }
+
     var movie = MovieMapper.ToEntity(dto);
 
     _unitOfWork.MovieRepository.Add(movie);
@@ -76,6 +81,11 @@ public class MovieService : IMovieService
   }
   public async Task UpdateMovieAsync(Guid id, UpdateMovieDto dto)
   {
+    if (await IsMovieTitleUnique(dto.Title) == false)
+    {
+      throw new ConflictException($"A movie with the title {dto.Title} already exists.");
+    }
+
     var movie = await GetMovieOrThrowAsync(id, trackChanges: true);
 
     movie.Title = dto.Title;
@@ -97,6 +107,11 @@ public class MovieService : IMovieService
   {
     return await _unitOfWork.MovieRepository.FetchByIdAsync(id, trackChanges)
       ?? throw new NotFoundException($"Movie with id {id} was not found.");
+  }
+
+  private async Task<bool> IsMovieTitleUnique(string title)
+  {
+    return await _unitOfWork.MovieRepository.IsTitleUnique(title);
   }
 
   private async Task<bool> DoesMovieExist(Guid id)

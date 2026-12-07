@@ -62,6 +62,9 @@ public class MovieRepository : IMovieRepository
   public async Task<bool> DetailExistsByMovie(Guid id) =>
     await _context.Movies.AnyAsync(m => m.Id == id && m.MovieDetails != null);
 
+  public async Task<bool> IsTitleUnique(string title) =>
+    !await _context.Movies.AnyAsync(m => m.Title == title);
+
   public void Add(MovieModel movie) => _context.Movies.Add(movie);
   public void Update(MovieModel movie) => _context.Movies.Update(movie);
   public void Remove(MovieModel movie) => _context.Movies.Remove(movie);
