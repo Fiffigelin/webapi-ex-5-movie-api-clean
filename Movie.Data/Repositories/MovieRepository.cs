@@ -93,13 +93,18 @@ public class MovieRepository : IMovieRepository
           BirthYear = ma.Actor.BirthYear,
           Role = ma.Role
         }).ToList(),
-        Reviews = m.Reviews.Select(r => new ReviewDto
-        {
-          Id = r.Id,
-          ReviewerName = r.ReviewerName,
-          Comment = r.Comment,
-          Rating = r.Rating
-        }).ToList()
+        Reviews = m.Reviews
+    .OrderByDescending(r => r.CreatedAt)
+    .Take(m.Year <= DateTime.UtcNow.Year - 20 ? 5 : 10)
+    .Select(r => new ReviewDto
+    {
+      Id = r.Id,
+      ReviewerName = r.ReviewerName,
+      Comment = r.Comment,
+      Rating = r.Rating,
+      CreatedAt = r.CreatedAt
+    })
+    .ToList()
       });
   }
 }
