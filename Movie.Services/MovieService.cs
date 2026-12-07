@@ -10,11 +10,11 @@ using Movie.Services.Mappers;
 
 namespace Movie.Services;
 
-public class MovieServic : IMovieService
+public class MovieService : IMovieService
 {
   private readonly IUnitOfWork _unitOfWork;
 
-  public MovieServic(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
+  public MovieService(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
 
   public async Task<PagedResult<MovieDto>> GetFiltreredMoviesAsync(
     string? genre, int? year, string? actor, PagingParameters paging)
