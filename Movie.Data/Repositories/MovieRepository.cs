@@ -50,6 +50,9 @@ public class MovieRepository : IMovieRepository
       .AsNoTracking()
       .FirstOrDefaultAsync(md => md.MovieId == movieId);
 
+  public async Task<MovieModel?> FetchMovieWithDetailsAsync(Guid id) =>
+    await _context.Movies.Include(m => m.MovieDetails).FirstOrDefaultAsync(m => m.Id == id);
+
   public async Task<PagedResult<MovieViewModel>> FetchViewModelsAsync(PagingParameters paging) =>
     await ViewModelQuery().ToPagedResultAsync(paging);
 
@@ -60,7 +63,7 @@ public class MovieRepository : IMovieRepository
       await _context.Movies.AnyAsync(m => m.Id == id);
 
   public async Task<bool> DetailExistsByMovie(Guid id) =>
-    await _context.Movies.AnyAsync(m => m.Id == id && m.MovieDetails != null);
+    await _context.MovieDetails.AnyAsync(md => md.MovieId == id);
 
   public async Task<bool> IsTitleUnique(string title) =>
     !await _context.Movies.AnyAsync(m => m.Title == title);

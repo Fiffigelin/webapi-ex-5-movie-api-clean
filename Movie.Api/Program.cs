@@ -81,8 +81,21 @@ if (app.Environment.IsDevelopment())
 
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Movie API v1");
-        options.SwaggerEndpoint("/swagger/v2/swagger.json", "Movie API v2");
+        options.ConfigObject.Urls = new[]
+        {
+        new Swashbuckle.AspNetCore.SwaggerUI.UrlDescriptor
+        {
+            Name = "Movie API v1",
+            Url = "/swagger/v1/swagger.json"
+        },
+        new Swashbuckle.AspNetCore.SwaggerUI.UrlDescriptor
+        {
+            Name = "Movie API v2",
+            Url = "/swagger/v2/swagger.json"
+        }
+        };
+
+        options.RoutePrefix = "swagger";
     });
 }
 

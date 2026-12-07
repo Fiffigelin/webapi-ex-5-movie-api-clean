@@ -10,8 +10,8 @@ using Movie.Core.Paging;
 namespace MovieApi.Controllers;
 
 [ApiVersion("1.0")]
+[ApiVersion("2.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
-[Route("api/[controller]")]
 [ApiController]
 public class ActorsController : ControllerBase
 {
@@ -92,12 +92,12 @@ public class ActorsController : ControllerBase
   /// Hämtar alla skådespelare som är kopplade till en specifik film,
   /// inklusive deras roller i filmen.
   /// </summary>
-  /// <param name="id">ID för filmen vars skådespelare ska hämtas.</param>
+  /// <param name="movieId">ID för filmen vars skådespelare ska hämtas.</param>
   /// <returns>En lista med filmens skådespelare och deras roller.</returns>
-  [HttpGet("~/api/movies/{id}/actors")]
-  public async Task<ActionResult<IEnumerable<MovieActorDto>>> GetActorsByMovie(Guid id)
+  [HttpGet("~/api/v{version:apiVersion}/movies/{movieId:guid}/actors")]
+  public async Task<ActionResult<IEnumerable<MovieActorDto>>> GetActorsByMovie(Guid movieId)
   {
-    var result = await _service.ActorService.GetActorsByMovieAsync(id);
+    var result = await _service.ActorService.GetActorsByMovieAsync(movieId);
 
     return Ok(result);
   }
@@ -109,7 +109,7 @@ public class ActorsController : ControllerBase
   /// <param name="actorId">ID för skådespelaren som ska läggas till.</param>
   /// <param name="dto">Information om skådespelarens roll i filmen.</param>
   /// <returns>Den skapade kopplingen mellan filmen och skådespelaren.</returns>
-  [HttpPost("~/api/movies/{movieId}/actors/{actorId}")]
+  [HttpPost("~/api/v{version:apiVersion}/movies/{movieId:guid}/actors/{actorId:guid}")]
   public async Task<ActionResult<MovieActorDto>> AddActorToMovie(Guid movieId, Guid actorId, CreateMovieActorDto dto)
   {
     var result = await _service.ActorService.AddActorToMovieAsync(movieId, actorId, dto);
@@ -127,7 +127,7 @@ public class ActorsController : ControllerBase
   /// <param name="actorId">ID för skådespelaren som ska läggas till.</param>
   /// <param name="dto">Information om skådespelarens roll i filmen.</param>
   /// <returns>Actor dto med role.</returns>
-  [HttpGet("~/api/movie-actors/{id}")]
+  [HttpGet("~/api/v{version:apiVersion}/movie-actors/{id:guid}")]
   public async Task<ActionResult<MovieActorDto>> GetMovieActorById(Guid id)
   {
     var result = await _service.ActorService.GetMovieActorAsync(id);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using System.Threading.Tasks;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
@@ -12,8 +13,8 @@ using Movie.Core.ViewModels;
 namespace MovieApi.Controllers;
 
 [ApiVersion("1.0")]
+[ApiVersion("2.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
-[Route("api/[controller]")]
 [ApiController]
 public class MoviesController : ControllerBase
 {
@@ -86,6 +87,25 @@ public class MoviesController : ControllerBase
     return NoContent();
   }
 
+  /// <summary>
+  /// Uppdaterar utvalda fält av informationen för en befintlig film samt detaljerna.
+  /// </summary>
+  /// <param name="id">ID för filmen som ska uppdateras.</param>
+  /// <param name="dto">UpdatePatchDto gällande film och filmdetaljer.</param>
+  /// <returns>204 om uppdateringen lyckades, annars 404 om filmen eller detaljerna inte hittades.</returns>
+  [HttpPatch("{id:guid}")]
+  [MapToApiVersion("2.0")]
+  [Consumes("application/json-patch+json")]
+  public async Task<IActionResult> PatchMovie(
+    Guid id,
+    [FromBody] JsonPatchDocument<MoviePatchDto> patchDocument)
+  {
+    await _service.MovieService.PatchMovieWithDetailAsync(
+        id, patchDocument);
+
+    return NoContent();
+  }
+
 
   /// <summary>
   /// Tar bort en film baserat på dess ID.
@@ -105,7 +125,7 @@ public class MoviesController : ControllerBase
   /// </summary>
   /// <param name="id">ID för filmen vars detaljer ska hämtas.</param>
   /// <returns>Filmens synopsis, språk och budget.</returns>
-  [HttpGet("~/api/movies/{id}/moviedetails")]
+  [HttpGet("~/api/v{version:apiVersion}/movies/{id:guid}/moviedetails")]
   public async Task<ActionResult<MovieDetailsDto>> GetMovieDetailByMovie(Guid id)
   {
     var result = await _service.MovieService.GetMovieDetailByMovie(id);
@@ -118,7 +138,7 @@ public class MoviesController : ControllerBase
   /// Endast filmer med minst en skådespelare och tillhörande filmdetaljer inkluderas.
   /// </summary>
   /// <returns>En lista med kompletta filmer och tillhörande information.</returns>
-  [HttpGet("~/api/movies-view")]
+  [HttpGet("~/api/v{version:apiVersion}/movies-view")]
   public async Task<ActionResult<IEnumerable<MovieViewModel>>> GetMoviesViewModel(
     [FromQuery] PagingParameters paging)
   {
@@ -133,7 +153,7 @@ public class MoviesController : ControllerBase
   /// </summary>
   /// <param name="id">ID för filmen som ska hämtas.</param>
   /// <returns>Filmen med tillhörande information.</returns>
-  [HttpGet("~/api/movies-view/{id}")]
+  [HttpGet("~/api/v{version:apiVersion}/movies-view/{id:guid}")]
   public async Task<ActionResult<MovieViewModel>> GetMovieViewModel(Guid id)
   {
     var result = await _service.MovieService.GetViewModelAsync(id);
