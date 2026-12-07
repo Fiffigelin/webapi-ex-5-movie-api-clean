@@ -11,6 +11,7 @@ public static class ReviewMapper
     ReviewerName = data.ReviewerName,
     Comment = data.Comment,
     Rating = data.Rating,
+    CreatedAt = data.CreatedAt
   };
 
   public static Review ToEntity(Guid movieId, CreateReviewDto dto) => new()
@@ -21,5 +22,4 @@ public static class ReviewMapper
     Rating = dto.Rating,
     MovieId = movieId
   };
-
 }
