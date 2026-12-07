@@ -25,50 +25,67 @@ public partial class MovieDbContext : DbContext
 
     // Movie - MovieDetails 1:1
     modelBuilder.Entity<MovieModel>()
-      .HasOne(m => m.MovieDetails)
-      .WithOne(d => d.Movie)
-      .HasForeignKey<MovieDetails>(d => d.MovieId);
+        .HasOne(m => m.MovieDetails)
+        .WithOne(d => d.Movie)
+        .HasForeignKey<MovieDetails>(d => d.MovieId);
 
-    // Movie - Review 1:1
+    // Movie - Review 1:N
     modelBuilder.Entity<MovieModel>()
-      .HasMany(m => m.Reviews)
-      .WithOne(r => r.Movie)
-      .HasForeignKey(r => r.MovieId);
+        .HasMany(m => m.Reviews)
+        .WithOne(r => r.Movie)
+        .HasForeignKey(r => r.MovieId);
 
-    // Movie - Actor N:M via kopplingstabellen MovieActors
+    // Movie - Actor N:M
     modelBuilder.Entity<MovieActor>()
-      .HasOne(ma => ma.Movie)
-      .WithMany(m => m.MovieActors)
-      .HasForeignKey(ma => ma.MovieId);
+        .HasOne(ma => ma.Movie)
+        .WithMany(m => m.MovieActors)
+        .HasForeignKey(ma => ma.MovieId);
 
     modelBuilder.Entity<MovieActor>()
-      .HasOne(ma => ma.Actor)
-      .WithMany(a => a.MovieActors)
-      .HasForeignKey(ma => ma.ActorId);
+        .HasOne(ma => ma.Actor)
+        .WithMany(a => a.MovieActors)
+        .HasForeignKey(ma => ma.ActorId);
 
-    // Movie - Genre N:M via kopplingstabellen MovieGenre
+    // Movie - Genre N:M
     modelBuilder.Entity<MovieGenre>()
         .HasKey(mg => new { mg.MovieId, mg.GenreId });
 
     modelBuilder.Entity<MovieGenre>()
-      .HasOne(mg => mg.Movie)
-      .WithMany(m => m.MovieGenres)
-      .HasForeignKey(mg => mg.MovieId);
+        .HasOne(mg => mg.Movie)
+        .WithMany(m => m.MovieGenres)
+        .HasForeignKey(mg => mg.MovieId);
 
     modelBuilder.Entity<MovieGenre>()
-      .HasOne(mg => mg.Genre)
-      .WithMany(m => m.MovieGenres)
-      .HasForeignKey(mg => mg.GenreId);
+        .HasOne(mg => mg.Genre)
+        .WithMany(g => g.MovieGenres)
+        .HasForeignKey(mg => mg.GenreId);
 
-    // Restriktioner
+    // Review: CreatedAt sätts automatiskt av SQL Server (UTC)
     modelBuilder.Entity<Review>()
-      .ToTable(t => t.HasCheckConstraint(
-        "Ok_Review_Range",
-        "[Rating] >= 1 AND [Rating] <= 5"
-      ));
+        .Property(r => r.CreatedAt)
+        .HasDefaultValueSql("SYSUTCDATETIME()")
+        .ValueGeneratedOnAdd();
 
+    // Review: Rating måste vara mellan 1 och 5
+    modelBuilder.Entity<Review>()
+        .ToTable(t => t.HasCheckConstraint(
+            "Ok_Review_Range",
+            "[Rating] >= 1 AND [Rating] <= 5"
+        ));
+
+    // Businessregler: Unika filmtitlar
+    modelBuilder.Entity<MovieModel>()
+        .HasIndex(m => m.Title)
+        .IsUnique();
+
+    // Unika genrenamn
     modelBuilder.Entity<Genre>()
-      .HasIndex(g => g.Name)
-      .IsUnique();
+        .HasIndex(g => g.Name)
+        .IsUnique();
+
+    // Businessregler: En skådespelare får bara förekomma en gång per film
+    modelBuilder.Entity<MovieActor>()
+        .HasIndex(ma => new { ma.MovieId, ma.ActorId })
+        .IsUnique();
   }
 }

@@ -30,6 +30,15 @@ public class MovieDetailService : IMovieDetailService
 
   public async Task<MovieDetailsDto> CreateMovieDetailAsync(Guid id, CreateMovieDetailsDto dto)
   {
+    NegativeBudgetCheck(dto.Budget);
+    var genres = await GetGenresToMovie(id);
+
+    if (genres.Any(g => g.Genre.Name == "Documentary") && dto.Budget > 1000000)
+    {
+      throw new BadRequestException(
+          "Movie with genre 'Documentary' cannot have a budget over 1 million.");
+    }
+
     if (await DoesMovieExist(id) == false)
     {
       throw new NotFoundException($"Movie with id {id} was not found.");
@@ -37,7 +46,7 @@ public class MovieDetailService : IMovieDetailService
 
     if (await DoesDetailsExist(id) == true)
     {
-      throw new ConflictException($"Movie with id {id} already has details.");
+      throw new ConflictException($"Movie with id {id} already have details.");
     }
 
     var detail = MovieDetailMapper.ToEntity(id, dto);
@@ -50,6 +59,15 @@ public class MovieDetailService : IMovieDetailService
 
   public async Task UpdateMovieDetailAsync(Guid id, UpdateMovieDetailsDto dto)
   {
+    NegativeBudgetCheck(dto.Budget);
+    var genres = await GetGenresToMovie(id);
+
+    if (genres.Any(g => g.Genre.Name == "Documentary") && dto.Budget > 1000000)
+    {
+      throw new BadRequestException(
+          "Movie with genre 'Documentary' cannot have a budget over 1 million.");
+    }
+
     var detail = await GetDetailOrThrowAsync(id, trackChanges: true);
 
     detail.Synopsis = dto.Synopsis;
@@ -82,5 +100,18 @@ public class MovieDetailService : IMovieDetailService
   private async Task<bool> DoesDetailsExist(Guid id)
   {
     return await _unitOfWork.MovieRepository.DetailExistsByMovie(id);
+  }
+
+  private void NegativeBudgetCheck(int? budget)
+  {
+    if (budget < 0)
+    {
+      throw new BadRequestException("Budget must be in positive figures.");
+    }
+  }
+
+  private async Task<IEnumerable<MovieGenre>> GetGenresToMovie(Guid id)
+  {
+    return await _unitOfWork.GenreRepository.FetchGenresByMovieAsync(id);
   }
 }

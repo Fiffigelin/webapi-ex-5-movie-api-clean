@@ -1,12 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Contracts;
-using Movie.Core.DomainContracts;
 using Movie.Core.DTOs.Genre;
-using Movie.Core.Models;
 using Movie.Core.Paging;
 
 namespace MovieApi.Controllers;

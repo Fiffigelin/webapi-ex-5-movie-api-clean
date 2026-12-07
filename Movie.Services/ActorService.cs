@@ -61,11 +61,11 @@ public class ActorService : IActorService
     await _unitOfWork.CompleteAsync();
   }
 
-  public async Task<PagedResult<MovieActorDto>> GetActorsByMovieAsync(Guid movieId, PagingParameters paging)
+  public async Task<IEnumerable<MovieActorDto>> GetActorsByMovieAsync(Guid movieId)
   {
-    var data = await _unitOfWork.ActorRepository.FetchMovieActorsByMovieAsync(movieId, paging);
+    var data = await _unitOfWork.ActorRepository.FetchMovieActorsByMovieAsync(movieId);
 
-    return data.Map(ma => ActorMapper.ToMovieActorDto(ma));
+    return [.. data.Select(ActorMapper.ToMovieActorDto)];
   }
 
   public async Task<MovieActorDto?> GetMovieActorAsync(Guid id)
@@ -83,6 +83,12 @@ public class ActorService : IActorService
 
     if (await _unitOfWork.ActorRepository.MovieActorExistsAsync(movieId, actor.Id))
       throw new ConflictException("This actor is already connected to the movie.");
+
+    var genres = await GetGenresToMovie(movieId);
+    if (genres.Any(g => g.Genre.Name == "Documentary") && await MovieHasMoreThan10Actors(movieId))
+    {
+      throw new BadRequestException($"Documentary movie with id {movieId} cannot have more than 10 actors.");
+    }
 
     var movieActor = ActorMapper.ToMovieActorEntity(movieId, actor.Id, dto);
 
@@ -106,5 +112,15 @@ public class ActorService : IActorService
     {
       throw new BadRequestException("Birth year cannot be in the future");
     }
+  }
+
+  private async Task<IEnumerable<MovieGenre>> GetGenresToMovie(Guid id)
+  {
+    return await _unitOfWork.GenreRepository.FetchGenresByMovieAsync(id);
+  }
+
+  private async Task<bool> MovieHasMoreThan10Actors(Guid id)
+  {
+    return await _unitOfWork.ActorRepository.Has10OrMoreActorsAsync(id);
   }
 }

@@ -62,6 +62,9 @@ public class MovieRepository : IMovieRepository
   public async Task<bool> DetailExistsByMovie(Guid id) =>
     await _context.Movies.AnyAsync(m => m.Id == id && m.MovieDetails != null);
 
+  public async Task<bool> IsTitleUnique(string title) =>
+    !await _context.Movies.AnyAsync(m => m.Title == title);
+
   public void Add(MovieModel movie) => _context.Movies.Add(movie);
   public void Update(MovieModel movie) => _context.Movies.Update(movie);
   public void Remove(MovieModel movie) => _context.Movies.Remove(movie);
@@ -70,6 +73,7 @@ public class MovieRepository : IMovieRepository
   {
     return _context.Movies
       .AsNoTracking()
+      .AsSplitQuery()
       .Where(m => m.MovieDetails != null)
       .Where(m => m.MovieActors.Any())
       .OrderBy(m => m.Title).ThenBy(m => m.Id)
@@ -93,13 +97,18 @@ public class MovieRepository : IMovieRepository
           BirthYear = ma.Actor.BirthYear,
           Role = ma.Role
         }).ToList(),
-        Reviews = m.Reviews.Select(r => new ReviewDto
-        {
-          Id = r.Id,
-          ReviewerName = r.ReviewerName,
-          Comment = r.Comment,
-          Rating = r.Rating
-        }).ToList()
+        Reviews = m.Reviews
+    .OrderByDescending(r => r.CreatedAt)
+    .Take(10)
+    .Select(r => new ReviewDto
+    {
+      Id = r.Id,
+      ReviewerName = r.ReviewerName,
+      Comment = r.Comment,
+      Rating = r.Rating,
+      CreatedAt = r.CreatedAt
+    })
+    .ToList()
       });
   }
 }
