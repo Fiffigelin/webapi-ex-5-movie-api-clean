@@ -24,7 +24,8 @@ public static class MovieDbSeeder
       new() { Id = new Guid("8da7a5f1-fe0d-44c2-a8a9-c0ec554b3b83"), Title = "The Matrix", Year = 1999, Duration = new TimeSpan(1, 30, 0) },
       new() { Id = new Guid("3525e0fb-a297-4fd8-acb4-0ab1a7ef00e0"), Title = "Interstellar", Year = 2014, Duration = new TimeSpan(1, 30, 0) },
       new() { Id = new Guid("0500a043-71d6-4fc6-a819-08208b326db6"), Title = "Parasite", Year = 2019, Duration = new TimeSpan(1, 30, 0) },
-      new() { Id = new Guid("db64cc44-02fb-4e55-8c77-a117c15dbea7"), Title = "Spirited Away", Year = 2001, Duration = new TimeSpan(1, 30, 0) }
+      new() { Id = new Guid("db64cc44-02fb-4e55-8c77-a117c15dbea7"), Title = "Spirited Away", Year = 2001, Duration = new TimeSpan(1, 30, 0) },
+      new() { Id = new Guid("8e641495-1205-45fe-9347-719630e4ed74"), Title = "La Marche de l'empereur", Year = 2005, Duration = new TimeSpan(1, 30, 0) }
     };
 
     var actors = new List<Actor>
@@ -38,7 +39,10 @@ public static class MovieDbSeeder
       new() { Id = new Guid("1b91ea44-015b-4e01-ae37-6c75847d620b"), Name = "John Travolta", BirthYear = 1954 },
       new() { Id = new Guid("ade5edea-c0bf-42ef-9fba-b6b71c5b4551"), Name = "Tom Hanks", BirthYear = 1956 },
       new() { Id = new Guid("c8f5eed4-385e-4aae-bf86-f9a92e2e3f95"), Name = "Leonardo DiCaprio", BirthYear = 1974 },
-      new() { Id = new Guid("af076ba2-12c3-46c3-aab2-5b55bbfa6880"), Name = "Keanu Reeves", BirthYear = 1964 }
+      new() { Id = new Guid("af076ba2-12c3-46c3-aab2-5b55bbfa6880"), Name = "Keanu Reeves", BirthYear = 1964 },
+      new() { Id = new Guid("4e70cb47-ddf9-48d8-8ca9-54ed85dd53d6"), Name = "Romane Bohringer", BirthYear = 1973 },
+      new() { Id = new Guid("08d0b48c-3020-47e9-bb61-473c8676130e"), Name = "Charles Berling", BirthYear = 1958 },
+      new() { Id = new Guid("14abf17d-f8a3-4918-851b-6299f3ee8f96"), Name = "Jules Sitruk", BirthYear = 2001 },
     };
 
     var genres = new List<Genre>
@@ -47,7 +51,8 @@ public static class MovieDbSeeder
       new() { Id = new Guid("b8b6ed01-3200-44f6-b663-eef936328e76"), Name = "Crime" },
       new() { Id = new Guid("7e085268-ae56-436f-baaf-5f496e084cd1"), Name = "Action" },
       new() { Id = new Guid("cd868400-c90a-423f-ac3d-659e5bfd4173"), Name = "Sci-Fi" },
-      new() { Id = new Guid("5ea1a68f-a643-44b8-9848-dc40eaf539ff"), Name = "Animation" }
+      new() { Id = new Guid("5ea1a68f-a643-44b8-9848-dc40eaf539ff"), Name = "Animation" },
+      new() { Id = new Guid("5d21a541-fe7b-4a96-9c50-398107b8415c"), Name = "Documentary" },
     };
 
     var details = new List<MovieDetails>
@@ -61,7 +66,8 @@ public static class MovieDbSeeder
       new() { Id = Guid.Parse("20fd04eb-e379-42c4-88fa-2479f3acc14f"), MovieId = Guid.Parse("8da7a5f1-fe0d-44c2-a8a9-c0ec554b3b83"), Synopsis = "A hacker discovers that reality is not what it seems.", Language = "English", Budget = 63000000 },
       new() { Id = Guid.Parse("a025e4f1-8eda-46fc-873a-f5b812f1be2e"), MovieId = Guid.Parse("3525e0fb-a297-4fd8-acb4-0ab1a7ef00e0"), Synopsis = "Explorers travel through a wormhole in search of a future for humanity.", Language = "English", Budget = 165000000 },
       new() { Id = Guid.Parse("cfb05465-95b5-4d1f-af56-51dbe99f849f"), MovieId = Guid.Parse("0500a043-71d6-4fc6-a819-08208b326db6"), Synopsis = "A poor family becomes entangled with a wealthy household.", Language = "Korean", Budget = 11400000 },
-      new() { Id = Guid.Parse("0d35f875-ebbf-4f6b-b973-91e4c07b5303"), MovieId = Guid.Parse("db64cc44-02fb-4e55-8c77-a117c15dbea7"), Synopsis = "A girl enters a mysterious world of spirits.", Language = "Japanese", Budget = 19000000 }
+      new() { Id = Guid.Parse("0d35f875-ebbf-4f6b-b973-91e4c07b5303"), MovieId = Guid.Parse("db64cc44-02fb-4e55-8c77-a117c15dbea7"), Synopsis = "A girl enters a mysterious world of spirits.", Language = "Japanese", Budget = 19000000 },
+      new() { Id = Guid.Parse("bed64b3d-9d78-4d75-87ec-7d88e6753139"), MovieId = Guid.Parse("8e641495-1205-45fe-9347-719630e4ed74"), Synopsis = "Follows a pingvin family in one of the worlds harshest places.", Language = "French", Budget = 998500 }
     };
 
     var reviews = new List<Review>
@@ -102,7 +108,12 @@ public static class MovieDbSeeder
       new() { Id = Guid.NewGuid(), MovieId = Guid.Parse("7297e5a2-60a6-423c-9550-144cd3b378a1"), ActorId = Guid.Parse("c8f5eed4-385e-4aae-bf86-f9a92e2e3f95"), Role = "Dom Cobb" },
 
       // The Matrix
-      new() { Id = Guid.NewGuid(), MovieId = Guid.Parse("8da7a5f1-fe0d-44c2-a8a9-c0ec554b3b83"), ActorId = Guid.Parse("af076ba2-12c3-46c3-aab2-5b55bbfa6880"), Role = "Neo" }
+      new() { Id = Guid.NewGuid(), MovieId = Guid.Parse("8da7a5f1-fe0d-44c2-a8a9-c0ec554b3b83"), ActorId = Guid.Parse("af076ba2-12c3-46c3-aab2-5b55bbfa6880"), Role = "Neo" },
+
+      // La Marche de l'empereur
+      new() { Id = Guid.NewGuid(), MovieId = Guid.Parse("8e641495-1205-45fe-9347-719630e4ed74"), ActorId = Guid.Parse("4e70cb47-ddf9-48d8-8ca9-54ed85dd53d6"), Role = "Mom" },
+      new() { Id = Guid.NewGuid(), MovieId = Guid.Parse("8e641495-1205-45fe-9347-719630e4ed74"), ActorId = Guid.Parse("08d0b48c-3020-47e9-bb61-473c8676130e"), Role = "Dad" },
+      new() { Id = Guid.NewGuid(), MovieId = Guid.Parse("8e641495-1205-45fe-9347-719630e4ed74"), ActorId = Guid.Parse("14abf17d-f8a3-4918-851b-6299f3ee8f96"), Role = "Baby" },
     };
 
     var movieGenres = new List<MovieGenre>
@@ -138,7 +149,10 @@ public static class MovieDbSeeder
       new() { MovieId = Guid.Parse("0500a043-71d6-4fc6-a819-08208b326db6"), GenreId = Guid.Parse("b8b6ed01-3200-44f6-b663-eef936328e76") },
   
       // Spirited Away – Animation
-      new() { MovieId = Guid.Parse("db64cc44-02fb-4e55-8c77-a117c15dbea7"), GenreId = Guid.Parse("5ea1a68f-a643-44b8-9848-dc40eaf539ff") }
+      new() { MovieId = Guid.Parse("db64cc44-02fb-4e55-8c77-a117c15dbea7"), GenreId = Guid.Parse("5ea1a68f-a643-44b8-9848-dc40eaf539ff") },
+
+      // La Marche de l'empereur - Documentary
+      new() { MovieId = Guid.Parse("8e641495-1205-45fe-9347-719630e4ed74"), GenreId = Guid.Parse("5d21a541-fe7b-4a96-9c50-398107b8415c") },
     };
 
     context.AddRange(movies);
