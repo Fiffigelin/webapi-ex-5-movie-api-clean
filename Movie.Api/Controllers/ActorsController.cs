@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Contracts;
@@ -91,10 +92,9 @@ public class ActorsController : ControllerBase
   /// <param name="id">ID för filmen vars skådespelare ska hämtas.</param>
   /// <returns>En lista med filmens skådespelare och deras roller.</returns>
   [HttpGet("~/api/movies/{id}/actors")]
-  public async Task<ActionResult<PagedResult<MovieActorDto>>> GetActorsByMovie(Guid id,
-  [FromQuery] PagingParameters paging)
+  public async Task<ActionResult<IEnumerable<MovieActorDto>>> GetActorsByMovie(Guid id)
   {
-    var result = await _service.ActorService.GetActorsByMovieAsync(id, paging);
+    var result = await _service.ActorService.GetActorsByMovieAsync(id);
 
     return Ok(result);
   }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -34,26 +35,29 @@ public class ActorRepository : IActorRepository
   public async Task<bool> ExistsAsync(Guid id) =>
       await _context.Actors.AnyAsync(a => a.Id == id);
 
-  public async Task<PagedResult<MovieActor>> FetchMovieActorsByMovieAsync(Guid movieId, PagingParameters paging)
+  public async Task<IEnumerable<MovieActor>> FetchMovieActorsByMovieAsync(Guid movieId)
   {
     var query = _context.MovieActors
-            .AsNoTracking()
-            .Include(ma => ma.Actor)
-            .Where(ma => ma.MovieId == movieId);
+      .AsNoTracking()
+      .Include(ma => ma.Actor)
+      .Where(ma => ma.MovieId == movieId);
 
     return await query
       .OrderBy(m => m.Role).ThenBy(m => m.Id)
-      .ToPagedResultAsync(paging);
+      .ToListAsync();
   }
 
   public async Task<MovieActor?> FetchMovieActorByIdAsync(Guid id) =>
-      await _context.MovieActors
-          .AsNoTracking()
-          .Include(ma => ma.Actor)
-          .FirstOrDefaultAsync(ma => ma.Id == id);
+    await _context.MovieActors
+      .AsNoTracking()
+      .Include(ma => ma.Actor)
+      .FirstOrDefaultAsync(ma => ma.Id == id);
 
   public async Task<bool> MovieActorExistsAsync(Guid movieId, Guid actorId) =>
-      await _context.MovieActors.AnyAsync(ma => ma.MovieId == movieId && ma.ActorId == actorId);
+    await _context.MovieActors.AnyAsync(ma => ma.MovieId == movieId && ma.ActorId == actorId);
+
+  public async Task<bool> Has10OrMoreActorsAsync(Guid movieId) =>
+    await _context.MovieActors.CountAsync(ma => ma.MovieId == movieId) >= 10;
 
   public void Add(Actor actor) => _context.Actors.Add(actor);
   public void Update(Actor actor) => _context.Actors.Update(actor);

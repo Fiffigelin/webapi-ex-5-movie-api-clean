@@ -10,7 +10,7 @@ public interface IActorService
   Task<ActorDto> CreateActorAsync(CreateActorDto dto);
   Task UpdateActorAsync(Guid id, UpdateActorDto dto);
   Task DeleteActorAsync(Guid id);
-  Task<PagedResult<MovieActorDto>> GetActorsByMovieAsync(Guid movieId, PagingParameters paging);
+  Task<IEnumerable<MovieActorDto>> GetActorsByMovieAsync(Guid movieId);
   Task<MovieActorDto?> GetMovieActorAsync(Guid id);
   Task<MovieActorDto> AddActorToMovieAsync(Guid movieId, Guid actorId, CreateMovieActorDto dto);
 }
