@@ -52,6 +52,11 @@ public class GenreRepository : IGenreRepository
       .ToPagedResultAsync(paging);
   }
 
+  public async Task<IEnumerable<MovieGenre>> FetchGenresByMovieAsync(Guid id)
+  {
+    return await _context.MovieGenre.Where(mg => mg.MovieId == id).ToListAsync();
+  }
+
   public async Task<bool> MovieGenreExistsAsync(Guid movieId, Guid genreId) =>
     await _context.MovieGenre.AnyAsync(mg => mg.MovieId == movieId && mg.GenreId == genreId);
 

@@ -73,6 +73,7 @@ public class MovieRepository : IMovieRepository
   {
     return _context.Movies
       .AsNoTracking()
+      .AsSplitQuery()
       .Where(m => m.MovieDetails != null)
       .Where(m => m.MovieActors.Any())
       .OrderBy(m => m.Title).ThenBy(m => m.Id)
@@ -98,7 +99,7 @@ public class MovieRepository : IMovieRepository
         }).ToList(),
         Reviews = m.Reviews
     .OrderByDescending(r => r.CreatedAt)
-    .Take(m.Year <= DateTime.UtcNow.Year - 20 ? 5 : 10)
+    .Take(10)
     .Select(r => new ReviewDto
     {
       Id = r.Id,

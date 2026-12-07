@@ -50,7 +50,14 @@ public class MovieService : IMovieService
 
   public async Task<PagedResult<MovieViewModel>> GetViewModelsAsync(PagingParameters paging)
   {
-    return await _unitOfWork.MovieRepository.FetchViewModelsAsync(paging);
+    var viewModels = await _unitOfWork.MovieRepository.FetchViewModelsAsync(paging);
+
+    foreach (var movie in viewModels.Items)
+    {
+      ApplyReviewLimit(movie);
+    }
+
+    return viewModels;
   }
 
   public async Task<MovieViewModel> GetViewModelAsync(Guid id)
@@ -61,6 +68,8 @@ public class MovieService : IMovieService
     {
       throw new NotFoundException($"Movie data for movie with id {id} was not found.");
     }
+
+    ApplyReviewLimit(viewModel);
 
     return viewModel;
   }
@@ -117,5 +126,13 @@ public class MovieService : IMovieService
   private async Task<bool> DoesMovieExist(Guid id)
   {
     return await _unitOfWork.MovieRepository.ExistsAsync(id);
+  }
+
+  private static void ApplyReviewLimit(MovieViewModel movie)
+  {
+    if (movie.Year <= DateTime.UtcNow.Year - 20)
+    {
+      movie.Reviews = [.. movie.Reviews.Take(5)];
+    }
   }
 }
