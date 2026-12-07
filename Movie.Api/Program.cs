@@ -10,8 +10,22 @@ using Movie.Data.Context;
 using Movie.Data.Extensions;
 using Movie.Data.Repositories;
 using Movie.Services;
+using Asp.Versioning;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddApiVersioning(options =>
+{
+    options.ApiVersionReader = new UrlSegmentApiVersionReader();
+    options.ReportApiVersions = true;
+})
+.AddMvc()
+.AddApiExplorer(options =>
+{
+    options.GroupNameFormat = "'v'VVV";
+    options.SubstituteApiVersionInUrl = true;
+});
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
@@ -32,7 +46,23 @@ builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IServiceManager, ServiceManager>();
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Movie API",
+        Version = "v1"
+    });
+
+    options.SwaggerDoc("v2", new OpenApiInfo
+    {
+        Title = "Movie API",
+        Version = "v2"
+    });
+
+    options.DocInclusionPredicate((documentName, apiDescription) =>
+        apiDescription.GroupName == documentName);
+});
 
 builder.Services.AddDbContext<MovieDbContext>(options =>
     options
@@ -48,7 +78,12 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Movie API v1");
+        options.SwaggerEndpoint("/swagger/v2/swagger.json", "Movie API v2");
+    });
 }
 
 app.UseHttpsRedirection();
