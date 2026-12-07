@@ -66,16 +66,16 @@ public static class MovieDbSeeder
 
     var reviews = new List<Review>
     {
-      new() { Id = new Guid("98a7abee-e119-4942-8a3c-9ff0a723ab46"), MovieId = Guid.Parse("261bb26e-3ddc-426a-8f2b-fbf8d1fd9718"), ReviewerName = "Anna", Comment = "En gripande film.", Rating = 5 },
-      new() { Id = new Guid("98a8a84e-0b8e-4a0c-bc9e-0e2bdd9067fd"), MovieId = Guid.Parse("7f91d565-521e-4ffd-a640-f7b52bf2c4cb"), ReviewerName = "Erik", Comment = "En klassiker med starka rollprestationer.", Rating = 5 },
-      new() { Id = new Guid("9a2ad4a9-cd93-4853-be2b-2ec673727187"), MovieId = Guid.Parse("2618aba7-9333-4e57-8ab2-334f6029ad97"), ReviewerName = "Sara", Comment = "Spännande från början till slut.", Rating = 5 },
-      new() { Id = new Guid("00c1c428-d48f-4b51-b868-4561e07276b6"), MovieId = Guid.Parse("a7b93843-4023-4165-a1fd-733b23c04c13"), ReviewerName = "Johan", Comment = "Originell berättarstil.", Rating = 4 },
-      new() { Id = new Guid("0904ac71-808f-48ab-bb5e-9c11c843d69c"), MovieId = Guid.Parse("2e51aa7e-9a7a-46a4-b859-da7cbef6f370"), ReviewerName = "Maja", Comment = "Rolig och känslosam.", Rating = 5 },
-      new() { Id = new Guid("04cc720a-7215-4c0a-bdb7-ddb9f92afec8"), MovieId = Guid.Parse("7297e5a2-60a6-423c-9550-144cd3b378a1"), ReviewerName = "Oskar", Comment = "Kräver koncentration, men är sevärd.", Rating = 4 },
-      new() { Id = new Guid("27ff8c39-827f-4fd1-88ae-ed4e844e227c"), MovieId = Guid.Parse("8da7a5f1-fe0d-44c2-a8a9-c0ec554b3b83"), ReviewerName = "Linnea", Comment = "En minnesvärd sci-fi-film.", Rating = 5 },
-      new() { Id = new Guid("6acc8b74-e64a-4782-899b-622680e70837"), MovieId = Guid.Parse("3525e0fb-a297-4fd8-acb4-0ab1a7ef00e0"), ReviewerName = "David", Comment = "Visuellt imponerande.", Rating = 5 },
-      new() { Id = new Guid("4850a398-51db-4ed5-abb9-335bde65d8cb"), MovieId = Guid.Parse("0500a043-71d6-4fc6-a819-08208b326db6"), ReviewerName = "Nora", Comment = "Överraskande och välgjord.", Rating = 5 },
-      new() { Id = new Guid("01875b85-8e3a-41b7-82a9-9636a0e7682f"), MovieId = Guid.Parse("db64cc44-02fb-4e55-8c77-a117c15dbea7"), ReviewerName = "Emil", Comment = "Vacker och fantasifull.", Rating = 5 }
+      new() { Id = new Guid("98a7abee-e119-4942-8a3c-9ff0a723ab46"), MovieId = Guid.Parse("261bb26e-3ddc-426a-8f2b-fbf8d1fd9718"), ReviewerName = "Anna", Comment = "En gripande film.", Rating = 5, CreatedAt = DateTimeOffset.UtcNow.AddDays(-5) },
+      new() { Id = new Guid("98a8a84e-0b8e-4a0c-bc9e-0e2bdd9067fd"), MovieId = Guid.Parse("7f91d565-521e-4ffd-a640-f7b52bf2c4cb"), ReviewerName = "Erik", Comment = "En klassiker med starka rollprestationer.", Rating = 5, CreatedAt = DateTimeOffset.UtcNow.AddDays(-20)},
+      new() { Id = new Guid("9a2ad4a9-cd93-4853-be2b-2ec673727187"), MovieId = Guid.Parse("2618aba7-9333-4e57-8ab2-334f6029ad97"), ReviewerName = "Sara", Comment = "Spännande från början till slut.", Rating = 5, CreatedAt = DateTimeOffset.UtcNow.AddDays(-10) },
+      new() { Id = new Guid("00c1c428-d48f-4b51-b868-4561e07276b6"), MovieId = Guid.Parse("a7b93843-4023-4165-a1fd-733b23c04c13"), ReviewerName = "Johan", Comment = "Originell berättarstil.", Rating = 4, CreatedAt = DateTimeOffset.UtcNow.AddDays(-30) },
+      new() { Id = new Guid("0904ac71-808f-48ab-bb5e-9c11c843d69c"), MovieId = Guid.Parse("2e51aa7e-9a7a-46a4-b859-da7cbef6f370"), ReviewerName = "Maja", Comment = "Rolig och känslosam.", Rating = 5, CreatedAt = DateTimeOffset.UtcNow.AddDays(-2) },
+      new() { Id = new Guid("04cc720a-7215-4c0a-bdb7-ddb9f92afec8"), MovieId = Guid.Parse("7297e5a2-60a6-423c-9550-144cd3b378a1"), ReviewerName = "Oskar", Comment = "Kräver koncentration, men är sevärd.", Rating = 4, CreatedAt = DateTimeOffset.UtcNow.AddDays(-8) },
+      new() { Id = new Guid("27ff8c39-827f-4fd1-88ae-ed4e844e227c"), MovieId = Guid.Parse("8da7a5f1-fe0d-44c2-a8a9-c0ec554b3b83"), ReviewerName = "Linnea", Comment = "En minnesvärd sci-fi-film.", Rating = 5, CreatedAt = DateTimeOffset.UtcNow.AddDays(-54) },
+      new() { Id = new Guid("6acc8b74-e64a-4782-899b-622680e70837"), MovieId = Guid.Parse("3525e0fb-a297-4fd8-acb4-0ab1a7ef00e0"), ReviewerName = "David", Comment = "Visuellt imponerande.", Rating = 5, CreatedAt = DateTimeOffset.UtcNow.AddDays(-20) },
+      new() { Id = new Guid("4850a398-51db-4ed5-abb9-335bde65d8cb"), MovieId = Guid.Parse("0500a043-71d6-4fc6-a819-08208b326db6"), ReviewerName = "Nora", Comment = "Överraskande och välgjord.", Rating = 5, CreatedAt = DateTimeOffset.UtcNow.AddDays(-12) },
+      new() { Id = new Guid("01875b85-8e3a-41b7-82a9-9636a0e7682f"), MovieId = Guid.Parse("db64cc44-02fb-4e55-8c77-a117c15dbea7"), ReviewerName = "Emil", Comment = "Vacker och fantasifull.", Rating = 5, CreatedAt = DateTimeOffset.UtcNow.AddDays(-13) }
     };
 
     var movieActors = new List<MovieActor>

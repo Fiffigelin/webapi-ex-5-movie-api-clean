@@ -13,4 +13,6 @@ public class ReviewDto
 
   [Range(1, 3)]
   public int Rating { get; set; }
+
+  public DateTime ReviewDate { get; set; }
 }
