@@ -9,8 +9,8 @@ using Movie.Core.Paging;
 namespace MovieApi.Controllers;
 
 [ApiVersion("1.0")]
+[ApiVersion("2.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
-[Route("api/[controller]")]
 [ApiController]
 public class ReviewsController : ControllerBase
 {
@@ -49,7 +49,7 @@ public class ReviewsController : ControllerBase
   /// </summary>
   /// <param name="id">ID för filmen vars recensioner ska hämtas.</param>
   /// <returns>En lista med filmens recensioner.</returns>
-  [HttpGet("~/api/movies/{id}/reviews")]
+  [HttpGet("~/api/v{version:apiVersion}/movies/{id:guid}/reviews")]
   public async Task<ActionResult<PagedResult<ReviewDto>>> GetReviewsByMovie(Guid id,
   [FromQuery] PagingParameters paging)
   {
@@ -64,7 +64,7 @@ public class ReviewsController : ControllerBase
   /// <param name="id">ID för filmen som recensionen ska kopplas till.</param>
   /// <param name="dto">Recensentens namn, kommentar och betyg.</param>
   /// <returns>Den skapade recensionen.</returns>
-  [HttpPost("~/api/movies/{id}/reviews")]
+  [HttpPost("~/api/v{version:apiVersion}/movies/{id:guid}/reviews")]
   public async Task<ActionResult<ReviewDto>> CreateReview(Guid id, CreateReviewDto dto)
   {
     var result = await _service.ReviewService.CreateReviewAsync(id, dto);

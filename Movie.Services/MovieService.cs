@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Movie.Contracts;
 using Movie.Core.DomainContracts;
 using Movie.Core.DTOs.Movie;
@@ -134,5 +135,55 @@ public class MovieService : IMovieService
     {
       movie.Reviews = [.. movie.Reviews.Take(5)];
     }
+  }
+
+  public async Task PatchMovieWithDetailAsync(
+      Guid movieId,
+      JsonPatchDocument<MoviePatchDto> patchDocument)
+  {
+    var movie = await _unitOfWork.MovieRepository.FetchMovieWithDetailsAsync(movieId);
+
+    if (movie is null)
+    {
+      throw new NotFoundException("Movie not found.");
+    }
+
+    if (movie.MovieDetails is null)
+    {
+      throw new NotFoundException("Movie details not found.");
+    }
+
+    var dto = new MoviePatchDto
+    {
+      Title = movie.Title,
+      Year = movie.Year,
+      Duration = movie.Duration,
+      Details = new MovieDetailsPatchDto
+      {
+        Synopsis = movie.MovieDetails.Synopsis,
+        Language = movie.MovieDetails.Language,
+        Budget = movie.MovieDetails.Budget
+      }
+    };
+
+    var errors = new List<string>();
+
+    patchDocument.ApplyTo(dto, error =>
+        errors.Add(error.ErrorMessage));
+
+    if (errors.Count > 0)
+    {
+      throw new BadRequestException(string.Join(" ", errors));
+    }
+
+    movie.Title = dto.Title!;
+    movie.Year = dto.Year!.Value;
+    movie.Duration = dto.Duration!.Value;
+
+    movie.MovieDetails.Synopsis = dto.Details!.Synopsis!;
+    movie.MovieDetails.Language = dto.Details.Language!;
+    movie.MovieDetails.Budget = dto.Details.Budget;
+
+    await _unitOfWork.CompleteAsync();
   }
 }

@@ -10,8 +10,8 @@ using Movie.Core.Paging;
 namespace MovieApi.Controllers;
 
 [ApiVersion("1.0")]
+[ApiVersion("2.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
-[Route("api/[controller]")]
 [ApiController]
 public class MovieDetailsController : ControllerBase
 {
@@ -51,7 +51,7 @@ public class MovieDetailsController : ControllerBase
   /// <param name="movieId">ID för filmen som filmdetaljerna ska kopplas till.</param>
   /// <param name="dto">Filmens synopsis, språk och budget.</param>
   /// <returns>De skapade filmdetaljerna.</returns>
-  [HttpPost("~/api/movies/{movieId}/moviedetails")]
+  [HttpPost("~/api/v{version:apiVersion}/movies/{movieId:guid}/moviedetails")]
   public async Task<ActionResult<MovieDetailsDto>> CreateMovieDetail(Guid movieId, CreateMovieDetailsDto dto)
   {
     var result = await _service.MovieDetailService.CreateMovieDetailAsync(movieId, dto);

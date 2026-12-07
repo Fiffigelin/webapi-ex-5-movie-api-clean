@@ -10,8 +10,8 @@ using Movie.Core.Paging;
 namespace MovieApi.Controllers;
 
 [ApiVersion("1.0")]
+[ApiVersion("2.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
-[Route("api/[controller]")]
 [ApiController]
 public class GenreController : ControllerBase
 {
@@ -96,7 +96,7 @@ public class GenreController : ControllerBase
   /// </summary>
   /// <param name="id">ID för filmen vars genrer ska hämtas.</param>
   /// <returns>En lista med filmens genrer.</returns>
-  [HttpGet("~/api/movies/{id}/genre")]
+  [HttpGet("~/api/v{version:apiVersion}/movies/{id:guid}/genre")]
   public async Task<ActionResult<GenreDto>> GetGenreByMovie(Guid id,
   [FromQuery] PagingParameters paging)
   {
@@ -112,7 +112,7 @@ public class GenreController : ControllerBase
   /// <param name="movieId">ID för filmen som genren ska kopplas till.</param>
   /// <param name="genreId">ID för genren som ska kopplas till filmen.</param>
   /// <returns>204 om kopplingen skapades, annars 409 om genren redan är kopplad.</returns>
-  [HttpPost("~/api/movie/{movieId}/genre/{genreId}")]
+  [HttpPost("~/api/v{version:apiVersion}/movie/{movieId:guid}/genre/{genreId:guid}")]
   public async Task<ActionResult<GenreDto>> AddGenreToMovie(Guid movieId, Guid genreId)
   {
     var result = await _service.GenreService.AddToMovieAsync(movieId, genreId);

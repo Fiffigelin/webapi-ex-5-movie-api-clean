@@ -33,7 +33,7 @@ public class MovieDetailService : IMovieDetailService
     NegativeBudgetCheck(dto.Budget);
     var genres = await GetGenresToMovie(id);
 
-    if (genres.Any(g => g.Genre.Name == "Documentary") && dto.Budget > 1000000)
+    if (genres.Any() && genres.Any(g => g.Genre.Name == "Documentary") && dto.Budget > 1000000)
     {
       throw new BadRequestException(
           "Movie with genre 'Documentary' cannot have a budget over 1 million.");

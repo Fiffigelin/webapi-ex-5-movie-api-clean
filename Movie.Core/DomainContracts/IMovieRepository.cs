@@ -11,6 +11,7 @@ public interface IMovieRepository
   Task<PagedResult<MovieModel>> FetchAsync(string? genre, int? year, string? actor, PagingParameters paging);
   Task<MovieModel?> FetchByIdAsync(Guid id, bool trackChanges = false);
   Task<MovieDetails?> FetchMovieDetailsByMovieIdAsync(Guid movieId);
+  Task<MovieModel?> FetchMovieWithDetailsAsync(Guid movieId);
   Task<PagedResult<MovieViewModel>> FetchViewModelsAsync(PagingParameters paging);
   Task<MovieViewModel?> FetchViewModelByIdAsync(Guid id);
   Task<bool> ExistsAsync(Guid id);
