@@ -30,7 +30,7 @@ public class MoviesController : ControllerBase
   /// <param name="actor">Filtrera filmer efter skådespelarens namn.</param>
   /// <returns>En lista med filmer som matchar angivna filter.</returns>
   [HttpGet]
-  public async Task<ActionResult<IEnumerable<MovieDto>>> GetFilteredMovies(
+  public async Task<ActionResult<PagedResult<MovieDto>>> GetFilteredMovies(
     [FromQuery] string? genre,
     [FromQuery] int? year,
     [FromQuery] string? actor,
@@ -88,7 +88,7 @@ public class MoviesController : ControllerBase
   /// Uppdaterar utvalda fält av informationen för en befintlig film samt detaljerna.
   /// </summary>
   /// <param name="id">ID för filmen som ska uppdateras.</param>
-  /// <param name="dto">UpdatePatchDto gällande film och filmdetaljer.</param>
+  /// <param name="patchDocument">JSON Patch för gällande film och filmdetaljer.</param>
   /// <returns>204 om uppdateringen lyckades, annars 404 om filmen eller detaljerna inte hittades.</returns>
   [HttpPatch("{id:guid}")]
   [MapToApiVersion("2.0")]
@@ -136,7 +136,7 @@ public class MoviesController : ControllerBase
   /// </summary>
   /// <returns>En lista med kompletta filmer och tillhörande information.</returns>
   [HttpGet("~/api/v{version:apiVersion}/movies-view")]
-  public async Task<ActionResult<IEnumerable<MovieViewModel>>> GetMoviesViewModel(
+  public async Task<ActionResult<PagedResult<MovieViewModel>>> GetMoviesViewModel(
     [FromQuery] PagingParameters paging)
   {
     var result = await _service.MovieService.GetViewModelsAsync(paging);

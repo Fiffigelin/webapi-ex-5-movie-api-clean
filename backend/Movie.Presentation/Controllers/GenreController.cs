@@ -24,7 +24,7 @@ public class GenreController : ControllerBase
   /// </summary>
   /// <returns>En lista med samtliga genrer.</returns>
   [HttpGet]
-  public async Task<ActionResult<IEnumerable<GenreDto>>> GetGenres(
+  public async Task<ActionResult<PagedResult<GenreDto>>> GetGenres(
     [FromQuery] PagingParameters paging)
   {
     var result = await _service.GenreService.GetGenresAsync(paging);
@@ -94,7 +94,7 @@ public class GenreController : ControllerBase
   /// <param name="id">ID för filmen vars genrer ska hämtas.</param>
   /// <returns>En lista med filmens genrer.</returns>
   [HttpGet("~/api/v{version:apiVersion}/movies/{id:guid}/genre")]
-  public async Task<ActionResult<GenreDto>> GetGenreByMovie(Guid id,
+  public async Task<ActionResult<PagedResult<GenreDto>>> GetGenreByMovie(Guid id,
   [FromQuery] PagingParameters paging)
   {
     var result = await _service.GenreService.GetGenresByMovieAsync(id, paging);

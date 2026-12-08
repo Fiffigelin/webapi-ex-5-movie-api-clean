@@ -120,9 +120,7 @@ public class ActorsController : ControllerBase
   /// <summary>
   /// Hämtar en actor med role utifrån film_id och actor_id.
   /// </summary>
-  /// <param name="movieId">ID för filmen som skådespelaren ska kopplas till.</param>
-  /// <param name="actorId">ID för skådespelaren som ska läggas till.</param>
-  /// <param name="dto">Information om skådespelarens roll i filmen.</param>
+  /// <param name="id">ID för kopplingen mellan film och skådespelare.</param>
   /// <returns>Actor dto med role.</returns>
   [HttpGet("~/api/v{version:apiVersion}/movie-actors/{id:guid}")]
   public async Task<ActionResult<MovieActorDto>> GetMovieActorById(Guid id)
