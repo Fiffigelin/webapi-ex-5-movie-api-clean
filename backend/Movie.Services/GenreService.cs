@@ -82,12 +82,13 @@ public class GenreService : IGenreService
 
   public async Task UpdateGenreAsync(Guid id, UpdateGenreDto dto)
   {
-    if (await DoesNameExist(dto.Name) == true)
+    var genre = await GetGenreOrThrowAsync(id, trackChanges: true);
+
+    var isRenamed = !string.Equals(genre.Name, dto.Name, StringComparison.OrdinalIgnoreCase);
+    if (isRenamed && await DoesNameExist(dto.Name))
     {
       throw new ConflictException($"Genre with value {dto.Name} already exists.");
     }
-
-    var genre = await GetGenreOrThrowAsync(id, trackChanges: true);
 
     genre.Name = dto.Name;
 

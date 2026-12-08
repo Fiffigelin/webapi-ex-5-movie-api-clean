@@ -1,8 +1,13 @@
 <Solution>
-  <Project Path="backend/Movie.Api/MovieApi.csproj" />
-  <Project Path="backend/Movie.Contracts/Movie.Contracts.csproj" />
-  <Project Path="backend/Movie.Core/Movie.Core.csproj" />
-  <Project Path="backend/Movie.Data/Movie.Data.csproj" />
-  <Project Path="backend/Movie.Presentation/Movie.Presentation.csproj" />
-  <Project Path="backend/Movie.Services/Movie.Services.csproj" />
+  <Folder Name="/backend/" >
+    <Project Path="backend/Movie.Api/MovieApi.csproj" />
+    <Project Path="backend/Movie.Contracts/Movie.Contracts.csproj" />
+    <Project Path="backend/Movie.Core/Movie.Core.csproj" />
+    <Project Path="backend/Movie.Data/Movie.Data.csproj" />
+    <Project Path="backend/Movie.Presentation/Movie.Presentation.csproj" />
+    <Project Path="backend/Movie.Services/Movie.Services.csproj" />
+  </Folder>
+  <Folder Name="/backend/tests/">
+    <Project Path="backend/tests/Movie.Services.Tests/Movie.Services.Tests.csproj" />
+  </Folder>
 </Solution>
