@@ -31,13 +31,6 @@ public class MovieDetailService : IMovieDetailService
   public async Task<MovieDetailsDto> CreateMovieDetailAsync(Guid id, CreateMovieDetailsDto dto)
   {
     NegativeBudgetCheck(dto.Budget);
-    var genres = await GetGenresToMovie(id);
-
-    if (genres.Any() && genres.Any(g => g.Genre.Name == "Documentary") && dto.Budget > 1000000)
-    {
-      throw new BadRequestException(
-          "Movie with genre 'Documentary' cannot have a budget over 1 million.");
-    }
 
     if (await DoesMovieExist(id) == false)
     {
@@ -48,6 +41,8 @@ public class MovieDetailService : IMovieDetailService
     {
       throw new ConflictException($"Movie with id {id} already have details.");
     }
+
+    await EnsureDocumentaryBudgetAsync(id, dto.Budget);
 
     var detail = MovieDetailMapper.ToEntity(id, dto);
 
@@ -60,15 +55,10 @@ public class MovieDetailService : IMovieDetailService
   public async Task UpdateMovieDetailAsync(Guid id, UpdateMovieDetailsDto dto)
   {
     NegativeBudgetCheck(dto.Budget);
-    var genres = await GetGenresToMovie(id);
 
-    if (genres.Any(g => g.Genre.Name == "Documentary") && dto.Budget > 1000000)
-    {
-      throw new BadRequestException(
-          "Movie with genre 'Documentary' cannot have a budget over 1 million.");
-    }
-
+    // id är detaljernas id, genrerna hämtas därför via detail.MovieId
     var detail = await GetDetailOrThrowAsync(id, trackChanges: true);
+    await EnsureDocumentaryBudgetAsync(detail.MovieId, dto.Budget);
 
     detail.Synopsis = dto.Synopsis;
     detail.Language = dto.Language;
@@ -110,8 +100,14 @@ public class MovieDetailService : IMovieDetailService
     }
   }
 
-  private async Task<IEnumerable<MovieGenre>> GetGenresToMovie(Guid id)
+  private async Task EnsureDocumentaryBudgetAsync(Guid movieId, int? budget)
   {
-    return await _unitOfWork.GenreRepository.FetchGenresByMovieAsync(id);
+    var genres = await _unitOfWork.GenreRepository.FetchGenresByMovieAsync(movieId);
+
+    if (genres.Any(g => g.Genre.Name == "Documentary") && budget > 1000000)
+    {
+      throw new BadRequestException(
+        "Movie with genre 'Documentary' cannot have a budget over 1 million.");
+    }
   }
 }
