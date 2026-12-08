@@ -1,5 +1,5 @@
 <Solution>
-  <Folder Name="/backend/" >
+  <Folder Name="/backend/">
     <Project Path="backend/Movie.Api/MovieApi.csproj" />
     <Project Path="backend/Movie.Contracts/Movie.Contracts.csproj" />
     <Project Path="backend/Movie.Core/Movie.Core.csproj" />
@@ -9,5 +9,8 @@
   </Folder>
   <Folder Name="/backend/tests/">
     <Project Path="backend/tests/Movie.Services.Tests/Movie.Services.Tests.csproj" />
+  </Folder>
+  <Folder Name="/frontend/">
+    <Project Path="frontend/BlazorWebAppMovies/BlazorWebAppMovies.csproj" />
   </Folder>
 </Solution>

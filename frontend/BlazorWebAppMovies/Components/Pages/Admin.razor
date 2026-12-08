@@ -1,0 +1,75 @@
+@page "/admin"
+@page "/admin/{Tab}"
+@rendermode InteractiveServer
+
+<PageTitle>Admin</PageTitle>
+<h1>Admin</h1>
+<ul class="nav nav-tabs mb-3">
+  @foreach (var (key, text) in tabs)
+  {
+    <li class="nav-item"><a class="nav-link @(key == Current ? "active" : "")" href="admin/@key">@text</a></li>
+  }
+</ul>
+
+@switch (Current)
+{
+  case "movies":
+    <CrudPanel @key="Current" TItem="MovieDto" TModel="CreateMovieDto" Url="Movies" Id="x => x.Id" Label='x => $"{x.Title} ({x.Year})"'
+      NewModel="x => new() { Title = x?.Title ?? string.Empty, Year = x?.Year ?? 2000, Duration = x?.Duration ?? TimeSpan.FromMinutes(90) }">
+      <Fields Context="m">
+        <label>Titel <InputText class="form-control" @bind-Value="m.Title" /></label>
+        <label>År <InputNumber class="form-control" @bind-Value="m.Year" /></label>
+        <label>Längd (minuter) <input type="number" class="form-control" value="@((int)m.Duration.TotalMinutes)"
+          @onchange="e => m.Duration = TimeSpan.FromMinutes(int.TryParse(e.Value?.ToString(), out var n) ? n : 0)" /></label>
+      </Fields>
+    </CrudPanel>
+    break;
+  case "actors":
+    <CrudPanel @key="Current" TItem="ActorDto" TModel="CreateActorDto" Url="Actors" Id="x => x.Id" Label='x => $"{x.Name} {x.BirthYear}"'
+      NewModel="x => new() { Name = x?.Name ?? string.Empty, BirthYear = x?.BirthYear }">
+      <Fields Context="m">
+        <label>Namn <InputText class="form-control" @bind-Value="m.Name" /></label>
+        <label>Födelseår <InputNumber class="form-control" @bind-Value="m.BirthYear" /></label>
+      </Fields>
+    </CrudPanel>
+    break;
+  case "genres":
+    <CrudPanel @key="Current" TItem="GenreDto" TModel="CreateGenreDto" Url="Genre" Id="x => x.Id" Label="x => x.Name"
+      NewModel="x => new() { Name = x?.Name ?? string.Empty }">
+      <Fields Context="m"><label>Namn <InputText class="form-control" @bind-Value="m.Name" /></label></Fields>
+    </CrudPanel>
+    break;
+  case "details":
+    <CrudPanel @key="Current" TItem="MovieDetailsDto" TModel="UpdateMovieDetailsDto" Url="MovieDetails" CanCreate="false" Id="x => x.Id"
+      Label='x => $"{x.Language}: {x.Synopsis}"'
+      NewModel="x => new() { Synopsis = x?.Synopsis ?? string.Empty, Language = x?.Language ?? string.Empty, Budget = x?.Budget }">
+      <Fields Context="m">
+        <label>Synopsis <InputTextArea class="form-control" @bind-Value="m.Synopsis" /></label>
+        <label>Språk <InputText class="form-control" @bind-Value="m.Language" /></label>
+        <label>Budget <InputNumber class="form-control" @bind-Value="m.Budget" /></label>
+      </Fields>
+    </CrudPanel>
+    break;
+  case "reviews":
+    <CrudPanel @key="Current" TItem="ReviewDto" TModel="UpdateReviewDto" Url="Reviews" CanCreate="false" Id="x => x.Id"
+      Label='x => $"{x.ReviewerName} ({x.Rating}/5): {x.Comment}"'
+      NewModel="x => new() { ReviewerName = x?.ReviewerName ?? string.Empty, Comment = x?.Comment ?? string.Empty, Rating = x?.Rating ?? 3 }">
+      <Fields Context="m">
+        <label>Namn <InputText class="form-control" @bind-Value="m.ReviewerName" /></label>
+        <label>Kommentar <InputText class="form-control" @bind-Value="m.Comment" /></label>
+        <label>Betyg <InputNumber class="form-control" @bind-Value="m.Rating" /></label>
+      </Fields>
+    </CrudPanel>
+    break;
+  case "relations":
+    <Relations />
+    break;
+}
+
+@code {
+  [Parameter] public string? Tab { get; set; }
+  private string Current => Tab ?? "movies";
+  private readonly (string, string)[] tabs =
+    [("movies", "Filmer"), ("actors", "Skådespelare"), ("genres", "Genrer"),
+     ("details", "Detaljer"), ("reviews", "Recensioner"), ("relations", "Kopplingar")];
+}

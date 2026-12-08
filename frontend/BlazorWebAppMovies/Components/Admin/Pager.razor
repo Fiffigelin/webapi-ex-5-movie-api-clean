@@ -1,0 +1,10 @@
+<div class="my-2">
+  <button class="btn btn-sm btn-outline-secondary" disabled="@(Page <= 1)" @onclick="() => OnChange.InvokeAsync(Page - 1)">Föregående</button>
+  <span class="mx-2">Sida @Page av @Math.Max(Total, 1)</span>
+  <button class="btn btn-sm btn-outline-secondary" disabled="@(Page >= Total)" @onclick="() => OnChange.InvokeAsync(Page + 1)">Nästa</button>
+</div>
+@code {
+  [Parameter] public int Page { get; set; }
+  [Parameter] public int Total { get; set; }
+  [Parameter] public EventCallback<int> OnChange { get; set; }
+}

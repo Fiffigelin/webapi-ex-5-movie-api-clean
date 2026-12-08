@@ -1,0 +1,73 @@
+@inject MovieApiClient Api
+
+<p>Välj en film och lägg till skådespelare, genre, detaljer eller recension.</p>
+<select class="form-select mb-3" @bind="movieId">
+  <option value="@Guid.Empty">Välj film</option>
+  @foreach (var m in movies) { <option value="@m.Id">@m.Title (@m.Year)</option> }
+</select>
+@if (message is not null) { <div class="alert alert-info">@message</div> }
+
+@if (movieId != Guid.Empty)
+{
+  <h5>Skådespelare</h5>
+  <div class="input-group mb-3">
+    <select class="form-select" @bind="actorId">
+      <option value="@Guid.Empty">Välj skådespelare</option>
+      @foreach (var a in actors) { <option value="@a.Id">@a.Name</option> }
+    </select>
+    <input class="form-control" placeholder="Roll" @bind="role" />
+    <button class="btn btn-primary" @onclick='() => Post($"movies/{movieId}/actors/{actorId}", new CreateMovieActorDto { Role = role })'>Lägg till</button>
+  </div>
+
+  <h5>Genre</h5>
+  <div class="input-group mb-3">
+    <select class="form-select" @bind="genreId">
+      <option value="@Guid.Empty">Välj genre</option>
+      @foreach (var g in genres) { <option value="@g.Id">@g.Name</option> }
+    </select>
+    <button class="btn btn-primary" @onclick='() => Post($"movie/{movieId}/genre/{genreId}")'>Lägg till</button>
+  </div>
+
+  <h5>Detaljer</h5>
+  <EditForm Model="details" OnValidSubmit='() => Post($"movies/{movieId}/moviedetails", details)' class="mb-3">
+    <DataAnnotationsValidator /><ValidationSummary />
+    <InputText class="form-control mb-1" placeholder="Synopsis" @bind-Value="details.Synopsis" />
+    <InputText class="form-control mb-1" placeholder="Språk" @bind-Value="details.Language" />
+    <InputNumber class="form-control mb-1" placeholder="Budget" @bind-Value="details.Budget" />
+    <button class="btn btn-primary">Skapa detaljer</button>
+  </EditForm>
+
+  <h5>Recension</h5>
+  <EditForm Model="review" OnValidSubmit='() => Post($"movies/{movieId}/reviews", review)'>
+    <DataAnnotationsValidator /><ValidationSummary />
+    <InputText class="form-control mb-1" placeholder="Namn" @bind-Value="review.ReviewerName" />
+    <InputText class="form-control mb-1" placeholder="Kommentar" @bind-Value="review.Comment" />
+    <InputNumber class="form-control mb-1" @bind-Value="review.Rating" />
+    <button class="btn btn-primary">Skapa recension</button>
+  </EditForm>
+}
+
+@code {
+  private IReadOnlyList<MovieDto> movies = [];
+  private IReadOnlyList<ActorDto> actors = [];
+  private IReadOnlyList<GenreDto> genres = [];
+  private Guid movieId, actorId, genreId;
+  private string role = "";
+  private string? message;
+  private CreateMovieDetailsDto details = new() { Synopsis = "", Language = "" };
+  private CreateReviewDto review = new() { ReviewerName = "", Comment = "", Rating = 3 };
+
+  protected override async Task OnInitializedAsync()
+  {
+    try
+    {
+      movies = (await Api.GetPageAsync<MovieDto>("Movies", size: 100)).Items;
+      actors = (await Api.GetPageAsync<ActorDto>("Actors", size: 100)).Items;
+      genres = (await Api.GetPageAsync<GenreDto>("Genre", size: 100)).Items;
+    }
+    catch (HttpRequestException ex) { message = $"Kunde inte nå API:et: {ex.Message}"; }
+  }
+
+  private async Task Post(string url, object? body = null) =>
+    message = await Api.SendAsync(HttpMethod.Post, url, body) ?? "Sparat!";
+}

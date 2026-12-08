@@ -1,0 +1,38 @@
+@page "/"
+@rendermode InteractiveServer
+@inject MovieApiClient Api
+
+<PageTitle>Filmer</PageTitle>
+<h1>Filmer</h1>
+@if (error is not null) { <div class="alert alert-danger">@error</div> }
+else if (data is null) { <p>Laddar...</p> }
+else
+{
+  @foreach (var m in data.Items)
+  {
+    <div class="card card-body mb-3" @key="m.Id">
+      <h4>@m.Title (@m.Year)</h4>
+      <p class="text-muted">@string.Join(", ", m.Genres) · @((int)m.Duration.TotalMinutes) min · @m.Details.Language</p>
+      <p>@m.Details.Synopsis</p>
+      <details>
+        <summary>Skådespelare och recensioner</summary>
+        <ul>@foreach (var a in m.Actors) { <li>@a.Name som @a.Role</li> }</ul>
+        @foreach (var r in m.Reviews) { <blockquote><strong>@r.ReviewerName (@r.Rating/5)</strong>: @r.Comment</blockquote> }
+      </details>
+    </div>
+  }
+  <Pager Page="data.CurrentPage" Total="data.TotalPages" OnChange="LoadAsync" />
+}
+
+@code {
+  private PagedResult<MovieViewModel>? data;
+  private string? error;
+
+  protected override Task OnInitializedAsync() => LoadAsync(1);
+
+  private async Task LoadAsync(int page)
+  {
+    try { data = await Api.GetPageAsync<MovieViewModel>("movies-view", page); }
+    catch (HttpRequestException ex) { error = $"Kunde inte nå API:et. Är det startat? {ex.Message}"; }
+  }
+}
