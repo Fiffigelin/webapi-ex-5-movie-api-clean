@@ -63,6 +63,11 @@ public class ActorService : IActorService
 
   public async Task<IEnumerable<MovieActorDto>> GetActorsByMovieAsync(Guid movieId)
   {
+    if (!await _unitOfWork.MovieRepository.ExistsAsync(movieId))
+    {
+      throw new NotFoundException($"Movie with id {movieId} was not found.");
+    }
+
     var data = await _unitOfWork.ActorRepository.FetchMovieActorsByMovieAsync(movieId);
 
     return [.. data.Select(ActorMapper.ToMovieActorDto)];
