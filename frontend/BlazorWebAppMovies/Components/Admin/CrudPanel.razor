@@ -1,0 +1,82 @@
+@typeparam TItem
+@typeparam TModel where TModel : class
+@inject MovieApiClient Api
+
+@if (error is not null) { <div class="alert alert-danger">@error</div> }
+
+@if (model is not null)
+{
+  <EditForm Model="model" OnValidSubmit="SaveAsync" class="card card-body mb-3">
+    <DataAnnotationsValidator /><ValidationSummary />
+    @Fields(model)
+    <div>
+      <button type="submit" class="btn btn-primary">Spara</button>
+      <button type="button" class="btn btn-link" @onclick="() => model = null">Avbryt</button>
+    </div>
+  </EditForm>
+}
+else if (CanCreate)
+{
+  <button class="btn btn-success mb-2" @onclick="() => { editing = default; model = NewModel(default); }">Ny</button>
+}
+
+<table class="table">
+  <tbody>
+    @foreach (var item in data.Items)
+    {
+      <tr>
+        <td>@Label(item)</td>
+        <td class="text-end">
+          <button class="btn btn-sm btn-primary" @onclick="() => { editing = item; model = NewModel(item); }">Ändra</button>
+          @if (Equals(deleting, item))
+          {
+            <button class="btn btn-sm btn-danger" @onclick="() => DeleteAsync(item)">Bekräfta</button>
+          }
+          else
+          {
+            <button class="btn btn-sm btn-outline-danger" @onclick="() => deleting = item">Ta bort</button>
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+<Pager Page="page" Total="data.TotalPages" OnChange="LoadAsync" />
+
+@code {
+  [Parameter, EditorRequired] public string Url { get; set; } = "";
+  [Parameter, EditorRequired] public Func<TItem, Guid> Id { get; set; } = default!;
+  [Parameter, EditorRequired] public Func<TItem, string> Label { get; set; } = default!;
+  [Parameter, EditorRequired] public Func<TItem?, TModel> NewModel { get; set; } = default!;
+  [Parameter, EditorRequired] public RenderFragment<TModel> Fields { get; set; } = default!;
+  [Parameter] public bool CanCreate { get; set; } = true;
+
+  private PagedResult<TItem> data = new() { PageSize = 10 };
+  private TModel? model;
+  private TItem? editing, deleting;
+  private string? error;
+  private int page = 1;
+
+  protected override Task OnInitializedAsync() => LoadAsync(1);
+
+  private async Task LoadAsync(int newPage)
+  {
+    try { data = await Api.GetPageAsync<TItem>(Url, newPage); page = newPage; }
+    catch (HttpRequestException ex) { error = $"Kunde inte nå API:et: {ex.Message}"; }
+  }
+
+  private async Task SaveAsync()
+  {
+    error = editing is null
+      ? await Api.SendAsync(HttpMethod.Post, Url, model)
+      : await Api.SendAsync(HttpMethod.Put, $"{Url}/{Id(editing)}", model);
+    if (error is null) { model = null; await LoadAsync(page); }
+  }
+
+  private async Task DeleteAsync(TItem item)
+  {
+    error = await Api.SendAsync(HttpMethod.Delete, $"{Url}/{Id(item)}");
+    deleting = default;
+    if (error is null) await LoadAsync(page);
+  }
+}

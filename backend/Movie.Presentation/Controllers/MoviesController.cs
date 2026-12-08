@@ -28,6 +28,7 @@ public class MoviesController : ControllerBase
   /// <param name="genre">Filtrera filmer efter genre.</param>
   /// <param name="year">Filtrera filmer efter premiärår.</param>
   /// <param name="actor">Filtrera filmer efter skådespelarens namn.</param>
+  /// /// <param name="paging">Parametrar för paginering.</param>
   /// <returns>En lista med filmer som matchar angivna filter.</returns>
   [HttpGet]
   public async Task<ActionResult<PagedResult<MovieDto>>> GetFilteredMovies(

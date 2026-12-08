@@ -46,6 +46,7 @@ public class ReviewsController : ControllerBase
   /// Hämtar alla recensioner som tillhör en specifik film.
   /// </summary>
   /// <param name="id">ID för filmen vars recensioner ska hämtas.</param>
+  /// /// <param name="paging">Parametrar för paginering.</param>
   /// <returns>En lista med filmens recensioner.</returns>
   [HttpGet("~/api/v{version:apiVersion}/movies/{id:guid}/reviews")]
   public async Task<ActionResult<PagedResult<ReviewDto>>> GetReviewsByMovie(Guid id,
