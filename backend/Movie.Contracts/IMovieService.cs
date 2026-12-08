@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Movie.Core.DTOs.Movie;
 using Movie.Core.DTOs.MovieDetail;

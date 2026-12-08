@@ -1,4 +1,3 @@
-
 using System;
 
 namespace Movie.Core.DTOs.Actor;
