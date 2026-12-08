@@ -412,3 +412,4 @@ dotnet test
 - API:t dokumenteras med Swagger och stöder två API-versioner.
 - Blazor-frontend och backend körs som separata applikationer.
 - Blazor utgår från version 1 (/api/v1/) för sina HTTP-anrop.
+- Enbart filmer som har actors och moviedetails kopplade på sig visas som MovieViewModel.
