@@ -1,13 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Contracts;
 using Movie.Core.DTOs.MovieDetail;
 using Movie.Core.Paging;
 
-namespace MovieApi.Controllers;
+namespace Movie.Presentation.Controllers;
 
 [ApiVersion("1.0")]
 [ApiVersion("2.0")]

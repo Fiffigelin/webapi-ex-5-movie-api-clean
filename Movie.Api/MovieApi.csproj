@@ -24,6 +24,7 @@
     <ProjectReference Include="..\Movie.Data\Movie.Data.csproj" />
     <ProjectReference Include="..\Movie.Contracts\Movie.Contracts.csproj" />
     <ProjectReference Include="..\Movie.Services\Movie.Services.csproj" />
+    <ProjectReference Include="..\Movie.Presentation\Movie.Presentation.csproj" />
   </ItemGroup>
 
 </Project>
