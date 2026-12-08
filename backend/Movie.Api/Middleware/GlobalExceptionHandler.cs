@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Core.Exceptions;
 
-namespace Movie.Api.Middleware;
+namespace MovieApi.Middleware;
 
 public class GlobalExceptionHandler : IExceptionHandler
 {
