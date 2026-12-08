@@ -12,6 +12,7 @@ public class UnitOfWorkFixture
   public Mock<IMovieDetailsRepository> Details { get; } = new();
   public Mock<IActorRepository> Actors { get; } = new();
   public Mock<IGenreRepository> Genres { get; } = new();
+  public Mock<IReviewRepository> Reviews { get; } = new();
 
   public UnitOfWorkFixture()
   {
@@ -19,6 +20,7 @@ public class UnitOfWorkFixture
     UnitOfWork.SetupGet(u => u.MovieDetailsRepository).Returns(Details.Object);
     UnitOfWork.SetupGet(u => u.ActorRepository).Returns(Actors.Object);
     UnitOfWork.SetupGet(u => u.GenreRepository).Returns(Genres.Object);
+    UnitOfWork.SetupGet(u => u.ReviewRepository).Returns(Reviews.Object);
 
     Genres.Setup(g => g.FetchGenresByMovieAsync(It.IsAny<Guid>())).ReturnsAsync([]);
   }

@@ -56,7 +56,7 @@ public class ReviewService : IReviewService
 
   public async Task UpdateReviewAsync(Guid id, UpdateReviewDto dto)
   {
-    var review = await GetReviewOrThrowAsync(id);
+    var review = await GetReviewOrThrowAsync(id, trackChanges: true);
 
     review.ReviewerName = dto.ReviewerName;
     review.Comment = dto.Comment;
@@ -68,7 +68,7 @@ public class ReviewService : IReviewService
 
   public async Task DeleteReviewAsync(Guid id)
   {
-    var review = await GetReviewOrThrowAsync(id);
+    var review = await GetReviewOrThrowAsync(id, trackChanges: true);
 
     _unitOfWork.ReviewRepository.Remove(review);
     await _unitOfWork.CompleteAsync();
