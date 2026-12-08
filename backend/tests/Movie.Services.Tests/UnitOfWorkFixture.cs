@@ -9,11 +9,13 @@ public class UnitOfWorkFixture
 {
   public Mock<IUnitOfWork> UnitOfWork { get; } = new();
   public Mock<IMovieRepository> Movies { get; } = new();
+  public Mock<IMovieDetailsRepository> Details { get; } = new();
   public Mock<IGenreRepository> Genres { get; } = new();
 
   public UnitOfWorkFixture()
   {
     UnitOfWork.SetupGet(u => u.MovieRepository).Returns(Movies.Object);
+    UnitOfWork.SetupGet(u => u.MovieDetailsRepository).Returns(Details.Object);
     UnitOfWork.SetupGet(u => u.GenreRepository).Returns(Genres.Object);
 
     Genres.Setup(g => g.FetchGenresByMovieAsync(It.IsAny<Guid>())).ReturnsAsync([]);

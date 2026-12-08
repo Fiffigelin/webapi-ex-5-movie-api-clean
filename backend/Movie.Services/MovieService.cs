@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Movie.Contracts;
 using Movie.Core.DomainContracts;
@@ -91,12 +92,8 @@ public class MovieService : IMovieService
   }
   public async Task UpdateMovieAsync(Guid id, UpdateMovieDto dto)
   {
-    if (await IsMovieTitleUnique(dto.Title) == false)
-    {
-      throw new ConflictException($"A movie with the title {dto.Title} already exists.");
-    }
-
     var movie = await GetMovieOrThrowAsync(id, trackChanges: true);
+    await EnsureNewTitleIsUniqueAsync(movie.Title, dto.Title);
 
     movie.Title = dto.Title;
     movie.Year = dto.Year;
@@ -176,6 +173,10 @@ public class MovieService : IMovieService
       throw new BadRequestException(string.Join(" ", errors));
     }
 
+    ValidatePatchResult(dto);
+    await EnsureNewTitleIsUniqueAsync(movie.Title, dto.Title!);
+    await EnsureDocumentaryBudgetAsync(movieId, dto.Details!.Budget);
+
     movie.Title = dto.Title!;
     movie.Year = dto.Year!.Value;
     movie.Duration = dto.Duration!.Value;
@@ -185,5 +186,50 @@ public class MovieService : IMovieService
     movie.MovieDetails.Budget = dto.Details.Budget;
 
     await _unitOfWork.CompleteAsync();
+  }
+
+  // Samma titel som innan är ok, annars får den inte krocka med en annan film
+  // Testerna visade luckor i min kod
+  private async Task EnsureNewTitleIsUniqueAsync(string currentTitle, string newTitle)
+  {
+    if (string.Equals(currentTitle, newTitle, StringComparison.OrdinalIgnoreCase))
+      return;
+
+    if (await IsMovieTitleUnique(newTitle) == false)
+    {
+      throw new ConflictException($"A movie with the title {newTitle} already exists.");
+    }
+  }
+
+  private async Task EnsureDocumentaryBudgetAsync(Guid movieId, int? budget)
+  {
+    if (budget is null or <= 1000000)
+      return;
+
+    var genres = await _unitOfWork.GenreRepository.FetchGenresByMovieAsync(movieId);
+
+    if (genres.Any(g => g.Genre.Name == "Documentary"))
+    {
+      throw new BadRequestException(
+        "Movie with genre 'Documentary' cannot have a budget over 1 million.");
+    }
+  }
+
+  private static void ValidatePatchResult(MoviePatchDto dto)
+  {
+    var results = new List<ValidationResult>();
+    Validator.TryValidateObject(dto, new ValidationContext(dto), results, validateAllProperties: true);
+
+    // Validator går inte in i nästlade objekt av sig själv
+    if (dto.Details is not null)
+    {
+      Validator.TryValidateObject(
+        dto.Details, new ValidationContext(dto.Details), results, validateAllProperties: true);
+    }
+
+    if (results.Count > 0)
+    {
+      throw new BadRequestException(string.Join(" ", results.Select(r => r.ErrorMessage)));
+    }
   }
 }
