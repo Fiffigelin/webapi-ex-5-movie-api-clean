@@ -92,6 +92,7 @@ public class GenreController : ControllerBase
   /// Hämtar alla genrer som är kopplade till en specifik film.
   /// </summary>
   /// <param name="id">ID för filmen vars genrer ska hämtas.</param>
+  /// /// <param name="paging">Parametrar för paginering.</param>
   /// <returns>En lista med filmens genrer.</returns>
   [HttpGet("~/api/v{version:apiVersion}/movies/{id:guid}/genre")]
   public async Task<ActionResult<PagedResult<GenreDto>>> GetGenreByMovie(Guid id,

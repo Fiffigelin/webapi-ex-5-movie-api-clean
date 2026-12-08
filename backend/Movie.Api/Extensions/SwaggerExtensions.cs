@@ -23,7 +23,13 @@ public static class SwaggerExtensions
 
       // Visar XML-kommentarerna från controllers i Swagger
       var xmlFile = $"{typeof(MoviesController).Assembly.GetName().Name}.xml";
-      options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFile));
+      var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+
+
+      if (File.Exists(xmlPath))
+      {
+        options.IncludeXmlComments(xmlPath);
+      }
     });
 
     return services;
