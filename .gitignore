@@ -483,4 +483,5 @@ $RECYCLE.BIN/
 
 # DocFX (genererat)
 docs/_site/
-docs/api/
+docs/api/*
+!docs/api/index.md
