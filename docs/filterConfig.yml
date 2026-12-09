@@ -1,0 +1,4 @@
+apiRules:
+- exclude:
+    uidRegex: ^Movie\.Data\.Migrations
+    type: Namespace

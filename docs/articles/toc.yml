@@ -1,0 +1,10 @@
+- name: Arkitektur
+  href: arkitektur.md
+- name: Modeller, entiteter och DTO:er
+  href: modeller-och-dtos.md
+- name: Databashantering
+  href: databashantering.md
+- name: Affärslogik
+  href: affarslogik.md
+- name: API-endpoints
+  href: api-endpoints.md
