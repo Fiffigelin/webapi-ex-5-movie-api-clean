@@ -1,43 +1,33 @@
 {
-  "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
   "metadata": [
-  {
-    "src": [
-      {
-        "src": "../backend",
-        "files": [
-          "Movie.Core/*.csproj",
-          "Movie.Contracts/*.csproj",
-          "Movie.Data/*.csproj",
-          "Movie.Services/*.csproj",
-          "Movie.Presentation/*.csproj",
-          "Movie.Api/*.csproj"
-        ]
-      }
-    ]
-  }],
+    {
+      "src": [
+        {
+          "src": "../backend",
+          "files": [
+            "Movie.Core/*.csproj",
+            "Movie.Contracts/*.csproj",
+            "Movie.Data/*.csproj",
+            "Movie.Services/*.csproj",
+            "Movie.Presentation/*.csproj",
+            "Movie.Api/*.csproj"
+          ]
+        }
+      ],
+      "dest": "api",
+      "filter": "filterConfig.yml"
+    }
+  ],
   "build": {
     "content": [
       { "files": ["api/**.yml", "api/index.md"] },
-      { "files": ["articles/**.md", "*.md", "toc.yml"] }
-    ],
-    "resource": [
-      {
-        "files": [
-          "images/**"
-        ]
-      }
+      { "files": ["articles/**.md", "articles/**/toc.yml", "toc.yml", "*.md"] }
     ],
     "output": "_site",
-    "template": [
-      "default",
-      "modern"
-    ],
+    "template": ["default", "modern"],
     "globalMetadata": {
-      "_appName": "",
-      "_appTitle": "",
-      "_enableSearch": true,
-      "pdf": true
+      "_appTitle": "Movie API",
+      "_enableSearch": true
     }
   }
 }

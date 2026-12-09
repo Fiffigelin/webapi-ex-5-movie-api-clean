@@ -1,4 +1,6 @@
-- name: Docs
-  href: docs/
+- name: Hem
+  href: index.md
+- name: Guide
+  href: articles/
 - name: API
   href: api/
