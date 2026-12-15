@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Movie.Contracts;
 using Movie.Core.DTOs.MovieDetail;
 using Movie.Core.Paging;
@@ -13,8 +14,13 @@ namespace Movie.Presentation.Controllers;
 public class MovieDetailsController : ControllerBase
 {
   private readonly IServiceManager _service;
+  private readonly ILogger<MovieDetailsController> _logger;
 
-  public MovieDetailsController(IServiceManager service) => _service = service;
+  public MovieDetailsController(IServiceManager service, ILogger<MovieDetailsController> logger)
+  {
+    _service = service;
+    _logger = logger;
+  }
 
   /// <summary>
   /// Hämtar alla filmdetaljer som finns registrerade.
@@ -24,6 +30,8 @@ public class MovieDetailsController : ControllerBase
   public async Task<ActionResult<PagedResult<MovieDetailsDto>>> GetMovieDetails(
     [FromQuery] PagingParameters paging)
   {
+    _logger.LogInformation("Hämtar filmdetaljer");
+
     var result = await _service.MovieDetailService.GetMovieDetailsAsync(paging);
 
     return Ok(result);
@@ -37,6 +45,8 @@ public class MovieDetailsController : ControllerBase
   [HttpGet("{id}")]
   public async Task<ActionResult<MovieDetailsDto>> GetMovieDetail(Guid id)
   {
+    _logger.LogInformation("Hämtar filmdetaljer {MovieDetailId}", id);
+
     var result = await _service.MovieDetailService.GetMovieDetailAsync(id);
 
     return Ok(result);
@@ -52,6 +62,8 @@ public class MovieDetailsController : ControllerBase
   public async Task<ActionResult<MovieDetailsDto>> CreateMovieDetail(Guid movieId, CreateMovieDetailsDto dto)
   {
     var result = await _service.MovieDetailService.CreateMovieDetailAsync(movieId, dto);
+
+    _logger.LogInformation("Skapade filmdetaljer {MovieDetailId} för film {MovieId}", result.Id, movieId);
 
     return CreatedAtAction(
       nameof(GetMovieDetail),
@@ -70,6 +82,8 @@ public class MovieDetailsController : ControllerBase
   {
     await _service.MovieDetailService.UpdateMovieDetailAsync(id, dto);
 
+    _logger.LogInformation("Uppdaterade filmdetaljer {MovieDetailId}", id);
+
     return NoContent();
   }
 
@@ -82,6 +96,8 @@ public class MovieDetailsController : ControllerBase
   public async Task<IActionResult> DeleteMovieDetail(Guid id)
   {
     await _service.MovieDetailService.DeleteMovieDetailAsync(id);
+
+    _logger.LogInformation("Tog bort filmdetaljer {MovieDetailId}", id);
 
     return NoContent();
   }

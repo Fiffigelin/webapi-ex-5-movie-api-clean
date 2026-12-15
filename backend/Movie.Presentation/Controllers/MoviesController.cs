@@ -6,6 +6,7 @@ using Movie.Core.DTOs.Movie;
 using Movie.Core.DTOs.MovieDetail;
 using Movie.Core.Paging;
 using Movie.Core.ViewModels;
+using Microsoft.Extensions.Logging;
 
 namespace Movie.Presentation.Controllers;
 
@@ -16,10 +17,12 @@ namespace Movie.Presentation.Controllers;
 public class MoviesController : ControllerBase
 {
   private readonly IServiceManager _service;
+  private readonly ILogger<MoviesController> _logger;
 
-  public MoviesController(IServiceManager service)
+  public MoviesController(IServiceManager service, ILogger<MoviesController> logger)
   {
     _service = service;
+    _logger = logger;
   }
 
   /// <summary>
@@ -37,6 +40,7 @@ public class MoviesController : ControllerBase
     [FromQuery] string? actor,
     [FromQuery] PagingParameters paging)
   {
+    _logger.LogInformation("Hämtar filer med filter: genre={Genre}, year={Year}, actor={Actor}", genre, year, actor);
     var result = await _service.MovieService.GetFiltreredMoviesAsync(genre, year, actor, paging);
 
     return Ok(result);
@@ -50,6 +54,8 @@ public class MoviesController : ControllerBase
   [HttpGet("{id}")]
   public async Task<ActionResult<MovieDto>> GetMovie(Guid id)
   {
+    _logger.LogInformation("Hämtar film {MovieId}", id);
+
     var result = await _service.MovieService.GetMovieAsync(id);
 
     return Ok(result);
@@ -64,6 +70,8 @@ public class MoviesController : ControllerBase
   public async Task<ActionResult<MovieDto>> CreateMovie(CreateMovieDto dto)
   {
     var result = await _service.MovieService.CreateMovieAsync(dto);
+
+    _logger.LogInformation("Skapade film {MovieId}", result.Id);
 
     return CreatedAtAction(
       nameof(GetMovie),
@@ -81,6 +89,8 @@ public class MoviesController : ControllerBase
   public async Task<IActionResult> UpdateMovie(Guid id, UpdateMovieDto dto)
   {
     await _service.MovieService.UpdateMovieAsync(id, dto);
+
+    _logger.LogInformation("Uppdaterade film {MovieId}", id);
 
     return NoContent();
   }
@@ -100,6 +110,8 @@ public class MoviesController : ControllerBase
   {
     await _service.MovieService.PatchMovieWithDetailAsync(
         id, patchDocument);
+
+    _logger.LogInformation("Tog bort film {MovieId}", id);
 
     return NoContent();
   }

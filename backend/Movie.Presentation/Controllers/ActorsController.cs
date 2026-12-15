@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Movie.Contracts;
 using Movie.Core.DTOs.Actor;
 using Movie.Core.Paging;
@@ -13,8 +14,14 @@ namespace Movie.Presentation.Controllers;
 public class ActorsController : ControllerBase
 {
   private readonly IServiceManager _service;
+  private readonly ILogger<ActorsController> _logger;
 
-  public ActorsController(IServiceManager service) => _service = service;
+  public ActorsController(IServiceManager service, ILogger<ActorsController> logger)
+  {
+    _service = service;
+    _logger = logger;
+  }
+
 
   /// <summary>
   /// Hämtar alla skådespelare.
@@ -24,6 +31,8 @@ public class ActorsController : ControllerBase
   public async Task<ActionResult<PagedResult<ActorDto>>> GetActors(
     [FromQuery] PagingParameters paging)
   {
+    _logger.LogInformation("Hämtar skådespelare");
+
     var result = await _service.ActorService.GetActorsAsync(paging);
 
     return Ok(result);
@@ -37,6 +46,8 @@ public class ActorsController : ControllerBase
   [HttpGet("{id}")]
   public async Task<ActionResult<ActorDto>> GetActor(Guid id)
   {
+    _logger.LogInformation("Hämtar skådespelare {ActorId}", id);
+
     var result = await _service.ActorService.GetActorAsync(id);
 
     return Ok(result);
@@ -51,6 +62,8 @@ public class ActorsController : ControllerBase
   public async Task<ActionResult<ActorDto>> CreateActor(CreateActorDto dto)
   {
     var result = await _service.ActorService.CreateActorAsync(dto);
+
+    _logger.LogInformation("Skapade skådespelare {ActorId}", result.Id);
 
     return CreatedAtAction(
       nameof(GetActor),
@@ -69,6 +82,8 @@ public class ActorsController : ControllerBase
   {
     await _service.ActorService.UpdateActorAsync(id, dto);
 
+    _logger.LogInformation("Uppdaterade skådespelare {ActorId}", id);
+
     return NoContent();
   }
 
@@ -82,6 +97,8 @@ public class ActorsController : ControllerBase
   {
     await _service.ActorService.DeleteActorAsync(id);
 
+    _logger.LogInformation("Tog bort skådespelare {ActorId}", id);
+
     return NoContent();
   }
 
@@ -94,6 +111,8 @@ public class ActorsController : ControllerBase
   [HttpGet("~/api/v{version:apiVersion}/movies/{movieId:guid}/actors")]
   public async Task<ActionResult<IEnumerable<MovieActorDto>>> GetActorsByMovie(Guid movieId)
   {
+    _logger.LogInformation("Hämtar skådespelare för film {MovieId}", movieId);
+
     var result = await _service.ActorService.GetActorsByMovieAsync(movieId);
 
     return Ok(result);
@@ -111,6 +130,8 @@ public class ActorsController : ControllerBase
   {
     var result = await _service.ActorService.AddActorToMovieAsync(movieId, actorId, dto);
 
+    _logger.LogInformation("Kopplade skådespelare {ActorId} till film {MovieId} (koppling {MovieActorId})", actorId, movieId, result.Id);
+
     return CreatedAtAction(
     nameof(GetMovieActorById),
     new { id = result.Id },
@@ -125,6 +146,8 @@ public class ActorsController : ControllerBase
   [HttpGet("~/api/v{version:apiVersion}/movie-actors/{id:guid}")]
   public async Task<ActionResult<MovieActorDto>> GetMovieActorById(Guid id)
   {
+    _logger.LogInformation("Hämtar filmroll {MovieActorId}", id);
+
     var result = await _service.ActorService.GetMovieActorAsync(id);
 
     return Ok(result);

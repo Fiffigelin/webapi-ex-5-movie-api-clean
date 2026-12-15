@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Movie.Contracts;
 using Movie.Core.DTOs.Review;
 using Movie.Core.Paging;
@@ -13,9 +14,13 @@ namespace Movie.Presentation.Controllers;
 public class ReviewsController : ControllerBase
 {
   private readonly IServiceManager _service;
+  private readonly ILogger<ReviewsController> _logger;
 
-  public ReviewsController(IServiceManager service) => _service = service;
-
+  public ReviewsController(IServiceManager service, ILogger<ReviewsController> logger)
+  {
+    _service = service;
+    _logger = logger;
+  }
   /// <summary>
   /// Hämtar alla recensioner som finns registrerade.
   /// </summary>
@@ -24,6 +29,8 @@ public class ReviewsController : ControllerBase
   public async Task<ActionResult<PagedResult<ReviewDto>>> GetReviews(
     [FromQuery] PagingParameters paging)
   {
+    _logger.LogInformation("Hämtar recensioner");
+
     var result = await _service.ReviewService.GetReviewsAsync(paging);
 
     return Ok(result);
@@ -37,6 +44,8 @@ public class ReviewsController : ControllerBase
   [HttpGet("{id}")]
   public async Task<ActionResult<ReviewDto>> GetReview(Guid id)
   {
+    _logger.LogInformation("Hämtar recension {ReviewId}", id);
+
     var result = await _service.ReviewService.GetReviewAsync(id);
 
     return Ok(result);
@@ -52,6 +61,8 @@ public class ReviewsController : ControllerBase
   public async Task<ActionResult<PagedResult<ReviewDto>>> GetReviewsByMovie(Guid id,
   [FromQuery] PagingParameters paging)
   {
+    _logger.LogInformation("Hämtar recensioner för film {MovieId}", id);
+
     var result = await _service.ReviewService.GetReviewsByMovieAsync(id, paging);
 
     return Ok(result);
@@ -67,6 +78,8 @@ public class ReviewsController : ControllerBase
   public async Task<ActionResult<ReviewDto>> CreateReview(Guid id, CreateReviewDto dto)
   {
     var result = await _service.ReviewService.CreateReviewAsync(id, dto);
+
+    _logger.LogInformation("Skapade recension {ReviewId} för film {MovieId}", result.Id, id);
 
     return CreatedAtAction(
       nameof(GetReview),
@@ -85,6 +98,8 @@ public class ReviewsController : ControllerBase
   {
     await _service.ReviewService.UpdateReviewAsync(id, dto);
 
+    _logger.LogInformation("Uppdaterade recension {ReviewId}", id);
+
     return NoContent();
   }
 
@@ -97,6 +112,8 @@ public class ReviewsController : ControllerBase
   public async Task<IActionResult> DeleteReview(Guid id)
   {
     await _service.ReviewService.DeleteReviewAsync(id);
+
+    _logger.LogInformation("Tog bort recension {ReviewId}", id);
 
     return NoContent();
   }

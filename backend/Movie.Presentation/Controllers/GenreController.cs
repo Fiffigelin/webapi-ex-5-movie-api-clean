@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Movie.Contracts;
 using Movie.Core.DTOs.Genre;
 using Movie.Core.Paging;
@@ -13,10 +14,12 @@ namespace Movie.Presentation.Controllers;
 public class GenreController : ControllerBase
 {
   private readonly IServiceManager _service;
+  private readonly ILogger<GenreController> _logger;
 
-  public GenreController(IServiceManager service)
+  public GenreController(IServiceManager service, ILogger<GenreController> logger)
   {
     _service = service;
+    _logger = logger;
   }
 
   /// <summary>
@@ -27,6 +30,8 @@ public class GenreController : ControllerBase
   public async Task<ActionResult<PagedResult<GenreDto>>> GetGenres(
     [FromQuery] PagingParameters paging)
   {
+    _logger.LogInformation("Hämtar genrer");
+
     var result = await _service.GenreService.GetGenresAsync(paging);
 
     return Ok(result);
@@ -40,6 +45,8 @@ public class GenreController : ControllerBase
   [HttpGet("{id}")]
   public async Task<ActionResult<GenreDto>> GetGenre(Guid id)
   {
+    _logger.LogInformation("Hämtar genre {GenreId}", id);
+
     var result = await _service.GenreService.GetGenreAsync(id);
 
     return Ok(result);
@@ -54,6 +61,8 @@ public class GenreController : ControllerBase
   public async Task<ActionResult<GenreDto>> CreateGenre(CreateGenreDto dto)
   {
     var result = await _service.GenreService.CreateGenreAsync(dto);
+
+    _logger.LogInformation("Skapade genre {GenreId}", result.Id);
 
     return CreatedAtAction(
       nameof(GetGenre),
@@ -72,6 +81,8 @@ public class GenreController : ControllerBase
   {
     await _service.GenreService.UpdateGenreAsync(id, dto);
 
+    _logger.LogInformation("Uppdaterade genre {GenreId}", id);
+
     return NoContent();
   }
 
@@ -84,6 +95,8 @@ public class GenreController : ControllerBase
   public async Task<IActionResult> DeleteGenre(Guid id)
   {
     await _service.GenreService.DeleteGenreAsync(id);
+
+    _logger.LogInformation("Tog bort genre {GenreId}", id);
 
     return NoContent();
   }
@@ -98,6 +111,8 @@ public class GenreController : ControllerBase
   public async Task<ActionResult<PagedResult<GenreDto>>> GetGenreByMovie(Guid id,
   [FromQuery] PagingParameters paging)
   {
+    _logger.LogInformation("Hämtar genrer för film {MovieId}", id);
+
     var result = await _service.GenreService.GetGenresByMovieAsync(id, paging);
 
     return Ok(result);
@@ -114,6 +129,8 @@ public class GenreController : ControllerBase
   public async Task<ActionResult<GenreDto>> AddGenreToMovie(Guid movieId, Guid genreId)
   {
     var result = await _service.GenreService.AddToMovieAsync(movieId, genreId);
+
+    _logger.LogInformation("Kopplade genre {GenreId} till film {MovieId}", genreId, movieId);
 
     return CreatedAtAction(
     nameof(GetGenre),
