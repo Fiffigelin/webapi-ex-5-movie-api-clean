@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.AspNetCore.Identity;
 using Movie.Core.Models;
 using Movie.Data.Context;
 
@@ -8,8 +9,28 @@ namespace Movie.Data.Extensions;
 
 public static class MovieDbSeeder
 {
+  private static void SeedAdmin(MovieDbContext context)
+  {
+    if (context.UserProfiles.Any())
+      return;
+
+    var admin = new List<UserProfile>
+    {
+      new() { Email = "annika@movie.se", Role = "Admin" },
+      new() { Email = "bosse@movie.se", Role = "Admin" },
+      new() { Email = "celine@movie.se", Role = "Admin" }
+    };
+    admin[0].PasswordHash = new PasswordHasher<UserProfile>().HashPassword(admin[0], "Hemligt!Annika1");
+    admin[1].PasswordHash = new PasswordHasher<UserProfile>().HashPassword(admin[1], "Hemligt!Bosse1");
+    admin[2].PasswordHash = new PasswordHasher<UserProfile>().HashPassword(admin[2], "Hemligt!Celine1");
+
+    context.UserProfiles.AddRange(admin);
+    context.SaveChanges();
+  }
   public static void Seed(MovieDbContext context)
   {
+    SeedAdmin(context);
+
     if (context.Movies.Any())
       return;
 
