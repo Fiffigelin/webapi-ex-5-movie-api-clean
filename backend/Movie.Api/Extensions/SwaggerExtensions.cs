@@ -19,6 +19,21 @@ public static class SwaggerExtensions
       foreach (var version in Versions)
         options.SwaggerDoc(version, new OpenApiInfo { Title = "Movie API", Version = version });
 
+      options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+      {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Klistra in din token (utan ordet Bearer)."
+      });
+
+      options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+      {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+      });
+
       options.DocInclusionPredicate((documentName, api) => api.GroupName == documentName);
 
       // Visar XML-kommentarerna från controllers i Swagger

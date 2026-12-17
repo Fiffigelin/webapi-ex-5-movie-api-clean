@@ -13,6 +13,7 @@ public static class ApplicationServiceExtensions
     services.AddScoped<IMovieDetailService, MovieDetailService>();
     services.AddScoped<IGenreService, GenreService>();
     services.AddScoped<IReviewService, ReviewService>();
+    services.AddScoped<IAuthService, AuthService>();
     services.AddScoped<IServiceManager, ServiceManager>();
 
     return services;

@@ -19,6 +19,7 @@ Lösningen består av ett backend-API och en Blazor-baserad frontend.
 - API-versionering
 - Blazor Web App
 - xUnit (tester)
+- JWT & Identity
 
 ## 2. Lösningens struktur
 
@@ -61,6 +62,10 @@ Projektet är uppdelat i flera projekt med separata ansvarsområden för att ska
 `BlazorWebAppMovies` är en Blazor Web App som kommunicerar med Movie API via HTTP.
 
 Frontendprojektet använder en konfigurerad API-basadress för att anropa backendens endpoints.
+
+JWT har lagts till för att hantera åtkomsten för admin-funktioner som enbart godkänd admin har tillgång till.
+
+![alt text](image.png)
 
 ## 3. Databasens struktur
 

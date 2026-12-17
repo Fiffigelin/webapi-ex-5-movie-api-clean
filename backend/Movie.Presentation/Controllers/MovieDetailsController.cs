@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Movie.Contracts;
@@ -9,6 +10,7 @@ namespace Movie.Presentation.Controllers;
 
 [ApiVersion("1.0")]
 [ApiVersion("2.0")]
+[Authorize]
 [Route("api/v{version:apiVersion}/[controller]")]
 [ApiController]
 public class MovieDetailsController : ControllerBase

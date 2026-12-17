@@ -9,13 +9,15 @@ public class ServiceManager : IServiceManager
   public IMovieDetailService MovieDetailService { get; }
   public IGenreService GenreService { get; }
   public IReviewService ReviewService { get; }
+  public IAuthService AuthService { get; }
 
   public ServiceManager(
     IActorService actorService,
     IMovieService movieService,
     IMovieDetailService movieDetailService,
     IGenreService genreService,
-    IReviewService reviewService
+    IReviewService reviewService,
+    IAuthService authService
   )
   {
     ActorService = actorService;
@@ -23,5 +25,6 @@ public class ServiceManager : IServiceManager
     MovieDetailService = movieDetailService;
     GenreService = genreService;
     ReviewService = reviewService;
+    AuthService = authService;
   }
 }
