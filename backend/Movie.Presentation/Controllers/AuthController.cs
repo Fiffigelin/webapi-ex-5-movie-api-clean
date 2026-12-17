@@ -49,13 +49,4 @@ public class AuthController : ControllerBase
 
     return profile is null ? NotFound() : Ok(profile);
   }
-
-  /// <summary>
-  /// Loggar ut inloggad användare
-  /// </summary>
-  [HttpPost("logout")]
-  public IActionResult LogOut()
-  {
-    return Ok();
-  }
 }
