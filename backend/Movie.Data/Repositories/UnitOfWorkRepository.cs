@@ -12,6 +12,7 @@ public class UnitOfWork : IUnitOfWork
   private readonly IMovieDetailsRepository _movieDetailsRepository;
   private readonly IGenreRepository _genreRepository;
   private readonly IReviewRepository _reviewRepository;
+  private readonly IUserProfileRepository _userProfileRepository;
 
   public UnitOfWork(
     MovieDbContext context,
@@ -19,7 +20,8 @@ public class UnitOfWork : IUnitOfWork
     IMovieRepository movieRepository,
     IMovieDetailsRepository movieDetailsRepository,
     IGenreRepository genreRepository,
-    IReviewRepository reviewRepository
+    IReviewRepository reviewRepository,
+        IUserProfileRepository userProfileRepository
   )
   {
     _context = context;
@@ -28,6 +30,7 @@ public class UnitOfWork : IUnitOfWork
     _movieDetailsRepository = movieDetailsRepository;
     _genreRepository = genreRepository;
     _reviewRepository = reviewRepository;
+    _userProfileRepository = userProfileRepository;
   }
   public IActorRepository ActorRepository => _actorRepository;
 
@@ -38,6 +41,8 @@ public class UnitOfWork : IUnitOfWork
   public IGenreRepository GenreRepository => _genreRepository;
 
   public IReviewRepository ReviewRepository => _reviewRepository;
+
+  public IUserProfileRepository UserProfileRepository => _userProfileRepository;
 
   public Task CompleteAsync() => _context.SaveChangesAsync();
 }

@@ -9,5 +9,6 @@ public interface IUnitOfWork
   IMovieDetailsRepository MovieDetailsRepository { get; }
   IGenreRepository GenreRepository { get; }
   IReviewRepository ReviewRepository { get; }
+  IUserProfileRepository UserProfileRepository { get; }
   Task CompleteAsync();
 }

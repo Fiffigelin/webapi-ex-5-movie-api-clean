@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Identity;
-using Movie.Contracts;
+using Movie.Core.DomainContracts;
 using Movie.Core.Models;
 
-namespace MovieApi.Security;
+namespace Movie.Data.Security;
 
 public class PasswordVerifier : IPasswordVerifier
 {

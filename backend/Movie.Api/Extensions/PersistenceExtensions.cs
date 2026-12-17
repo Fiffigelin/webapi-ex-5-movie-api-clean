@@ -5,6 +5,7 @@ using Movie.Core.DomainContracts;
 using Movie.Data.Context;
 using Movie.Data.Extensions;
 using Movie.Data.Repositories;
+using Movie.Data.Security;
 
 namespace MovieApi.Extensions;
 
@@ -22,6 +23,9 @@ public static class PersistenceExtensions
     services.AddScoped<IMovieDetailsRepository, MovieDetailRepository>();
     services.AddScoped<IGenreRepository, GenreRepository>();
     services.AddScoped<IReviewRepository, ReviewRepository>();
+    services.AddScoped<IUserProfileRepository, UserProfileRepository>();
+    services.AddScoped<ITokenGenerator, JwtTokenGenerator>();
+    services.AddScoped<IPasswordVerifier, PasswordVerifier>();
     services.AddScoped<IUnitOfWork, UnitOfWork>();
 
     return services;
