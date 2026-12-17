@@ -4,7 +4,26 @@
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="nav flex-column">
-        <div class="nav-item px-3"><NavLink class="nav-link" href="" Match="NavLinkMatch.All">Filmer</NavLink></div>
-        <div class="nav-item px-3"><NavLink class="nav-link" href="admin">Admin</NavLink></div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Filmer</NavLink>
+        </div>
+        <AuthorizeView>
+            <Authorized>
+                <AuthorizeView Roles="Admin" Context="adminContext">
+                    <div class="nav-item px-3">
+                        <NavLink class="nav-link" href="admin">Admin</NavLink>
+                    </div>
+                </AuthorizeView>
+                <form action="logout" method="post" class="nav-item px-3">
+                    <AntiforgeryToken />
+                    <button type="submit" class="nav-link btn btn-link">Logga ut</button>
+                </form>
+            </Authorized>
+            <NotAuthorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="login">Logga in</NavLink>
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
     </nav>
 </div>
