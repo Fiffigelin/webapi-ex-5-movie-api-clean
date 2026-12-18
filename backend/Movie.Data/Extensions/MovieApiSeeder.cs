@@ -3,34 +3,38 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Identity;
 using Movie.Core.Models;
+using Movie.Core.Models.Auth;
 using Movie.Data.Context;
 
 namespace Movie.Data.Extensions;
 
-public static class MovieDbSeeder
+public static class MovieApiSeeder
 {
-  private static void SeedAdmin(MovieDbContext context)
+  public static void SeedAuthDb(AuthDbContext context)
   {
-    if (context.UserProfiles.Any())
-      return;
-
-    var admin = new List<UserProfile>
+    if (context.Authenticated.Any())
     {
-      new() { Email = "annika@movie.se", Role = "Admin" },
-      new() { Email = "bosse@movie.se", Role = "Admin" },
-      new() { Email = "celine@movie.se", Role = "Admin" }
-    };
-    admin[0].PasswordHash = new PasswordHasher<UserProfile>().HashPassword(admin[0], "Hemligt!Annika1");
-    admin[1].PasswordHash = new PasswordHasher<UserProfile>().HashPassword(admin[1], "Hemligt!Bosse1");
-    admin[2].PasswordHash = new PasswordHasher<UserProfile>().HashPassword(admin[2], "Hemligt!Celine1");
+      return;
+    }
 
-    context.UserProfiles.AddRange(admin);
+    var admin = new List<Authenticated>
+    {
+      new() { Email = "annika001@movie.se", HasVerified = true, RoleId = 2,
+              Profile = new Profile { Name = "Annika" } },
+      new() { Email = "bosse001@movie.se", HasVerified = true, RoleId = 1,
+              Profile = new Profile { Name = "Bosse" } },
+      new() { Email = "celine001@movie.se", HasVerified = true, RoleId = 1,
+          Profile = new Profile { Name = "Celine" } }
+    };
+    admin[0].PasswordHash = new PasswordHasher<Authenticated>().HashPassword(admin[0], "Hemligt!Annika1");
+    admin[1].PasswordHash = new PasswordHasher<Authenticated>().HashPassword(admin[1], "Hemligt!Bosse1");
+    admin[2].PasswordHash = new PasswordHasher<Authenticated>().HashPassword(admin[2], "Hemligt!Celine1");
+
+    context.Authenticated.AddRange(admin);
     context.SaveChanges();
   }
-  public static void Seed(MovieDbContext context)
+  public static void SeedMoviesDb(MovieDbContext context)
   {
-    SeedAdmin(context);
-
     if (context.Movies.Any())
       return;
 

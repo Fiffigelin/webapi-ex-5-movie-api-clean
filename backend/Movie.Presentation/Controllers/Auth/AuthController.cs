@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Movie.Contracts;
 using Movie.Core.DTOs.Auth;
 
-namespace Movie.Presentation.Controllers;
+namespace Movie.Presentation.Controllers.Auth;
 
 [ApiVersion("2.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
@@ -38,7 +38,7 @@ public class AuthController : ControllerBase
   /// <returns>UserProfileDto</returns>
   [Authorize]
   [HttpGet("profile")]
-  public async Task<ActionResult<UserProfileDto>> GetProfile()
+  public async Task<ActionResult<AdminProfileDto>> GetProfile()
   {
     var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 

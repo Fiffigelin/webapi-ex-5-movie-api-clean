@@ -34,7 +34,7 @@ public class MoviesController : ControllerBase
   /// <param name="actor">Filtrera filmer efter skådespelarens namn.</param>
   /// /// <param name="paging">Parametrar för paginering.</param>
   /// <returns>En lista med filmer som matchar angivna filter.</returns>
-  [Authorize]
+  [Authorize(Roles = "admin,super-user")]
   [HttpGet]
   public async Task<ActionResult<PagedResult<MovieDto>>> GetFilteredMovies(
     [FromQuery] string? genre,
@@ -53,7 +53,7 @@ public class MoviesController : ControllerBase
   /// </summary>
   /// <param name="id">ID för filmen som ska hämtas.</param>
   /// <returns>Filmens grundläggande information.</returns>
-  [Authorize]
+  [Authorize(Roles = "admin,super-user")]
   [HttpGet("{id}")]
   public async Task<ActionResult<MovieDto>> GetMovie(Guid id)
   {
@@ -69,7 +69,7 @@ public class MoviesController : ControllerBase
   /// </summary>
   /// <param name="dto">Filmens titel, premiärår och speltid.</param>
   /// <returns>Den skapade filmen.</returns>
-  [Authorize]
+  [Authorize(Roles = "admin,super-user")]
   [HttpPost]
   public async Task<ActionResult<MovieDto>> CreateMovie(CreateMovieDto dto)
   {
@@ -89,7 +89,7 @@ public class MoviesController : ControllerBase
   /// <param name="id">ID för filmen som ska uppdateras.</param>
   /// <param name="dto">Filmens nya titel, premiärår och speltid.</param>
   /// <returns>204 om uppdateringen lyckades, annars 404 om filmen inte hittades.</returns>
-  [Authorize]
+  [Authorize(Roles = "admin,super-user")]
   [HttpPut("{id}")]
   public async Task<IActionResult> UpdateMovie(Guid id, UpdateMovieDto dto)
   {
@@ -106,7 +106,7 @@ public class MoviesController : ControllerBase
   /// <param name="id">ID för filmen som ska uppdateras.</param>
   /// <param name="patchDocument">JSON Patch för gällande film och filmdetaljer.</param>
   /// <returns>204 om uppdateringen lyckades, annars 404 om filmen eller detaljerna inte hittades.</returns>
-  [Authorize]
+  [Authorize(Roles = "admin,super-user")]
   [HttpPatch("{id:guid}")]
   [MapToApiVersion("2.0")]
   [Consumes("application/json-patch+json")]
@@ -128,7 +128,7 @@ public class MoviesController : ControllerBase
   /// </summary>
   /// <param name="id">ID för filmen som ska tas bort.</param>
   /// <returns>204 om filmen togs bort, annars 404 om filmen inte hittades.</returns>
-  [Authorize]
+  [Authorize(Roles = "super-user")]
   [HttpDelete("{id}")]
   public async Task<IActionResult> DeleteMovie(Guid id)
   {
@@ -142,7 +142,7 @@ public class MoviesController : ControllerBase
   /// </summary>
   /// <param name="id">ID för filmen vars detaljer ska hämtas.</param>
   /// <returns>Filmens synopsis, språk och budget.</returns>
-  [Authorize]
+  [Authorize(Roles = "admin,super-user")]
   [HttpGet("~/api/v{version:apiVersion}/movies/{id:guid}/moviedetails")]
   public async Task<ActionResult<MovieDetailsDto>> GetMovieDetailByMovie(Guid id)
   {

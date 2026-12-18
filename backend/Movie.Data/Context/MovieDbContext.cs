@@ -19,21 +19,9 @@ public partial class MovieDbContext : DbContext
     public DbSet<MovieGenre> MovieGenre => Set<MovieGenre>();
     public DbSet<MovieActor> MovieActors => Set<MovieActor>();
 
-    // auth
-    public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-
-        // UserProfile: en e-postadress per användare
-        modelBuilder.Entity<UserProfile>(user =>
-        {
-            user.Property(u => u.Email).HasMaxLength(256);
-            user.Property(u => u.Role).HasMaxLength(50);
-            user.HasIndex(u => u.Email).IsUnique();
-        });
-
         // Movie - MovieDetails 1:1
         modelBuilder.Entity<MovieModel>()
             .HasOne(m => m.MovieDetails)

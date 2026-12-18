@@ -10,7 +10,6 @@ namespace Movie.Presentation.Controllers;
 
 [ApiVersion("1.0")]
 [ApiVersion("2.0")]
-[Authorize]
 [Route("api/v{version:apiVersion}/[controller]")]
 [ApiController]
 public class ReviewsController : ControllerBase
