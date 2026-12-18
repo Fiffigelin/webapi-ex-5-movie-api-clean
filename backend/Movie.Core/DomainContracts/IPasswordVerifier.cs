@@ -1,8 +1,8 @@
-using Movie.Core.Models;
+using Movie.Core.Models.Auth;
 
 namespace Movie.Core.DomainContracts;
 
 public interface IPasswordVerifier
 {
-  bool Verify(UserProfile user, string password);
+  bool Verify(Authenticated user, string password);
 }
