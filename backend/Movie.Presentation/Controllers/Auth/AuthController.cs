@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Movie.Contracts;
 using Movie.Core.DTOs.Auth;
 
-namespace Movie.Presentation.Controllers;
+namespace Movie.Presentation.Controllers.Auth;
 
 [ApiVersion("2.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
