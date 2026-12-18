@@ -1,21 +1,28 @@
 using Microsoft.EntityFrameworkCore;
-using Movie.Core.Models;
+using Movie.Core.Models.Auth;
 
 namespace Movie.Data.Context;
 
 public class AuthDbContext(DbContextOptions<AuthDbContext> options) : DbContext(options)
 {
-  public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
+  public DbSet<Authenticated> Authenticated => Set<Authenticated>();
+  public DbSet<Role> Roles => Set<Role>();
+  public DbSet<Profile> Profiles => Set<Profile>();
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
     base.OnModelCreating(modelBuilder);
 
-    modelBuilder.Entity<UserProfile>(user =>
-    {
-      user.Property(u => u.Email).HasMaxLength(256);
-      user.Property(u => u.Role).HasMaxLength(50);
-      user.HasIndex(u => u.Email).IsUnique();
-    });
+    modelBuilder.Entity<Profile>()
+    .HasKey(p => p.AuthenticatedId);
+
+    modelBuilder.Entity<Authenticated>()
+        .HasOne(a => a.Profile)
+        .WithOne(p => p.Authenticated)
+        .HasForeignKey<Profile>(p => p.AuthenticatedId);
+
+    modelBuilder.Entity<Role>().HasData(
+    new Role { Id = 1, Value = "admin" },
+    new Role { Id = 2, Value = "super-user" });
   }
 }
