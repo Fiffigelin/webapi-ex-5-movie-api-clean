@@ -2,12 +2,15 @@
 @typeparam TModel where TModel : class
 @inject MovieApiClient Api
 
-@if (error is not null) { <div class="alert alert-danger">@error</div> }
+@if (error is not null)
+{
+  <div class="alert alert-danger">@error</div>
+}
 
 @if (model is not null)
 {
   <EditForm Model="model" OnValidSubmit="SaveAsync" class="card card-body mb-3">
-    <DataAnnotationsValidator /><ValidationSummary />
+    <DataAnnotationsValidator/><ValidationSummary/>
     @Fields(model)
     <div>
       <button type="submit" class="btn btn-primary">Spara</button>
@@ -28,20 +31,23 @@ else if (CanCreate)
         <td>@Label(item)</td>
         <td class="text-end">
           <button class="btn btn-sm btn-primary" @onclick="() => { editing = item; model = NewModel(item); }">Ändra</button>
-          @if (Equals(deleting, item))
+          @if (CanDelete)
           {
-            <button class="btn btn-sm btn-danger" @onclick="() => DeleteAsync(item)">Bekräfta</button>
-          }
-          else
-          {
-            <button class="btn btn-sm btn-outline-danger" @onclick="() => deleting = item">Ta bort</button>
+            @if (Equals(deleting, item))
+            {
+              <button class="btn btn-sm btn-danger" @onclick="() => DeleteAsync(item)">Bekräfta</button>
+            }
+            else
+            {
+              <button class="btn btn-sm btn-outline-danger" @onclick="() => deleting = item">Ta bort</button>
+            }
           }
         </td>
       </tr>
     }
   </tbody>
 </table>
-<Pager Page="page" Total="data.TotalPages" OnChange="LoadAsync" />
+<Pager Page="page" Total="data.TotalPages" OnChange="LoadAsync"/>
 
 @code {
   [Parameter, EditorRequired] public string Url { get; set; } = "";
@@ -50,6 +56,7 @@ else if (CanCreate)
   [Parameter, EditorRequired] public Func<TItem?, TModel> NewModel { get; set; } = default!;
   [Parameter, EditorRequired] public RenderFragment<TModel> Fields { get; set; } = default!;
   [Parameter] public bool CanCreate { get; set; } = true;
+  [Parameter] public bool CanDelete { get; set; } = true;
 
   private PagedResult<TItem> data = new() { PageSize = 10 };
   private TModel? model;
@@ -75,6 +82,8 @@ else if (CanCreate)
 
   private async Task DeleteAsync(TItem item)
   {
+    if (!CanDelete) return;
+
     error = await Api.SendAsync(HttpMethod.Delete, $"{Url}/{Id(item)}");
     deleting = default;
     if (error is null) await LoadAsync(page);
