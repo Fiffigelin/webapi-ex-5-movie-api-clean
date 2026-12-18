@@ -38,7 +38,7 @@ public class AuthController : ControllerBase
   /// <returns>UserProfileDto</returns>
   [Authorize]
   [HttpGet("profile")]
-  public async Task<ActionResult<UserProfileDto>> GetProfile()
+  public async Task<ActionResult<AdminProfileDto>> GetProfile()
   {
     var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
