@@ -7,9 +7,9 @@ using Movie.Data.Context;
 
 namespace Movie.Data.Extensions;
 
-public static class MovieDbSeeder
+public static class MovieApiSeeder
 {
-  private static void SeedAdmin(MovieDbContext context)
+  public static void SeedAuthDb(AuthDbContext context)
   {
     if (context.UserProfiles.Any())
       return;
@@ -27,10 +27,8 @@ public static class MovieDbSeeder
     context.UserProfiles.AddRange(admin);
     context.SaveChanges();
   }
-  public static void Seed(MovieDbContext context)
+  public static void SeedMoviesDb(MovieDbContext context)
   {
-    SeedAdmin(context);
-
     if (context.Movies.Any())
       return;
 

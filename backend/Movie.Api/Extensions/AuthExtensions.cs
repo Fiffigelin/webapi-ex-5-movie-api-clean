@@ -4,8 +4,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using Movie.Core.DomainContracts;
-using Movie.Data.Security;
 
 namespace MovieApi.Extensions;
 
